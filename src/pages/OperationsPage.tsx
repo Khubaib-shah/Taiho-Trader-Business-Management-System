@@ -28,7 +28,7 @@ import {
 import { NavItemKey } from '../components/shell/FloatingIslandShell.tsx';
 import { DataTable, DataTableColumn } from '../components/common/DataTable.tsx';
 import { Modal } from '../components/common/Modal.tsx';
-import { SegmentedTabs, SegmentedTabItem } from '../components/common/DesignSystem.tsx';
+import { PageHeader, SegmentedTabs, SegmentedTabItem } from '../components/common/DesignSystem.tsx';
 import { DatePicker } from '../components/common/DatePicker.tsx';
 import { formatDate } from '../utils/formatters.ts';
 import {
@@ -781,63 +781,60 @@ export const OperationsPage: React.FC<OperationsPageProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#14161A] dark:text-[#F2F4F5]">
-            Operations, Dispatch &amp; Field Services
-          </h1>
-          <p className="text-sm text-[#636B76] dark:text-[#8A929C]">
-            Optional warehouse stock control, machinery delivery challans, technician visits, and OEM warranties
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {inventoryEnabled && canManageInventory && (
-            <button
-              type="button"
-              onClick={() => {
-                setStockForm({
-                  ...stockForm,
-                  productId: data.products[0]?.id || 0,
-                  branchId: defaultBranchId,
-                });
-                setStockModalOpen(true);
-              }}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <ArrowRightLeft className="w-4 h-4 text-[#17807D]" />
-              <span>Stock Movement</span>
-            </button>
-          )}
-          {canManageDeliveries && (
-            <button
-              type="button"
-              onClick={() => {
-                const firstOrder = data.salesOrders.find((o) => o.status !== 'CANCELLED');
-                setDeliveryForm({
-                  ...deliveryForm,
-                  salesOrderId: firstOrder?.id || 0,
-                  deliveryAddress: firstOrder?.deliveryLocation || '',
-                });
-                setDeliveryModalOpen(true);
-              }}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-[#17807D] hover:bg-[#136B68] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <Truck className="w-4 h-4" />
-              <span>Dispatch Challan</span>
-            </button>
-          )}
-          {canManageServices && (
+      <PageHeader
+        title="Operations & Service"
+        secondaryActions={
+          <>
+            {inventoryEnabled && canManageInventory && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStockForm({
+                    ...stockForm,
+                    productId: data.products[0]?.id || 0,
+                    branchId: defaultBranchId,
+                  });
+                  setStockModalOpen(true);
+                }}
+                className="min-h-[40px] px-4 py-2 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <ArrowRightLeft className="w-4 h-4 text-[#17807D] shrink-0" />
+                <span>Stock Movement</span>
+              </button>
+            )}
+            {canManageDeliveries && (
+              <button
+                type="button"
+                onClick={() => {
+                  const firstOrder = data.salesOrders.find((o) => o.status !== 'CANCELLED');
+                  setDeliveryForm({
+                    ...deliveryForm,
+                    salesOrderId: firstOrder?.id || 0,
+                    deliveryAddress: firstOrder?.deliveryLocation || '',
+                  });
+                  setDeliveryModalOpen(true);
+                }}
+                className="min-h-[40px] px-4 py-2 rounded-full bg-[#17807D] hover:bg-[#136B68] text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Truck className="w-4 h-4 shrink-0" />
+                <span>Dispatch Challan</span>
+              </button>
+            )}
+          </>
+        }
+        primaryAction={
+          canManageServices ? (
             <button
               type="button"
               onClick={openNewServiceModal}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>New Service Ticket</span>
             </button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

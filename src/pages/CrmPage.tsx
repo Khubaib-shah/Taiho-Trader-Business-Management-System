@@ -19,6 +19,7 @@ import { Modal } from '../components/common/Modal.tsx';
 import { ConfirmDeleteButton } from '../components/common/ConfirmDeleteButton.tsx';
 import { AppleBubbleButton } from '../components/common/AppleBubbleButton.tsx';
 import { DatePicker } from '../components/common/DatePicker.tsx';
+import { PageHeader } from '../components/common/DesignSystem.tsx';
 import { formatPKR } from '../utils/formatters.ts';
 import { calculateInvoiceOutstanding, getLocalPakistanDate, roundMoney } from '../utils/taihoMath.ts';
 import { hasPermission } from '../utils/rbac.ts';
@@ -443,52 +444,45 @@ export const CrmPage: React.FC<CrmPageProps> = ({ currentUser }) => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-[-0.02em] text-[#14161A] dark:text-[#F2F4F5]">
-            CRM &amp; Customer Management
-          </h1>
-          <p className="text-xs text-[#636B76] dark:text-[#8A929C] mt-0.5">
-            Centralized industrial buyer directory, financial ledgers, and lead conversion pipeline
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title="CRM & Customers"
+        secondaryActions={
           <div className="inline-flex p-1 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35]">
             <button
               type="button"
               onClick={() => setSubTab('customers')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
-                subTab === 'customers' ? 'bg-[#D4F56B] text-[#14161A]' : 'text-[#636B76]'
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                subTab === 'customers' ? 'bg-[#D4F56B] text-[#14161A]' : 'text-[#636B76] dark:text-[#8A929C]'
               }`}
             >
-              <Users className="w-3.5 h-3.5" />
-              Customers ({data.customers.length})
+              <Users className="w-3.5 h-3.5 shrink-0" />
+              <span>Customers ({data.customers.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setSubTab('leads')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
-                subTab === 'leads' ? 'bg-[#D4F56B] text-[#14161A]' : 'text-[#636B76]'
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                subTab === 'leads' ? 'bg-[#D4F56B] text-[#14161A]' : 'text-[#636B76] dark:text-[#8A929C]'
               }`}
             >
-              <UserPlus className="w-3.5 h-3.5" />
-              Leads ({filteredLeads.length})
+              <UserPlus className="w-3.5 h-3.5 shrink-0" />
+              <span>Leads ({filteredLeads.length})</span>
             </button>
           </div>
-
-          {canManage && (
+        }
+        primaryAction={
+          canManage ? (
             <AppleBubbleButton
               type="button"
               onClick={subTab === 'customers' ? openNewCustomer : () => setLeadModalOpen(true)}
-              className="h-10 px-4 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+              className="h-10 px-4 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <Plus className="w-4 h-4 stroke-[2.5] shrink-0" />
               <span>{subTab === 'customers' ? 'Add Customer' : 'Add Lead'}</span>
             </AppleBubbleButton>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {subTab === 'customers' ? (
         <DataTable

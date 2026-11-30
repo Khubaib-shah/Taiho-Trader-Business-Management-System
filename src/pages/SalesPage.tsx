@@ -32,7 +32,7 @@ import {
 import { DataTable, DataTableColumn } from '../components/common/DataTable.tsx';
 import { Modal } from '../components/common/Modal.tsx';
 import { Select } from '../components/common/Select.tsx';
-import { SegmentedTabs, SegmentedTabItem } from '../components/common/DesignSystem.tsx';
+import { PageHeader, SegmentedTabs, SegmentedTabItem } from '../components/common/DesignSystem.tsx';
 import { DatePicker } from '../components/common/DatePicker.tsx';
 import { formatDate, formatPKR } from '../utils/formatters.ts';
 import {
@@ -1126,48 +1126,45 @@ export const SalesPage: React.FC<SalesPageProps> = ({
   return (
     <div className="space-y-6">
       {/* Header & KPI Strip */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#14161A] dark:text-[#F2F4F5]">
-            Sales Pipeline &amp; Billing
-          </h1>
-          <p className="text-sm text-[#636B76] dark:text-[#8A929C]">
-            Versioned quotations, confirmed machinery orders, locked invoices, and customer payment receipts
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {canManageQuotes && (
+      <PageHeader
+        title="Sales & Billing"
+        secondaryActions={
+          <>
+            {canManageInvoices && (
+              <button
+                type="button"
+                onClick={() => openNewInvoiceModal()}
+                className="min-h-[40px] px-4 py-2 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] text-[#14161A] dark:text-[#F2F4F5] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <FilePlus2 className="w-4 h-4 text-[#17807D] shrink-0" />
+                <span>Direct Invoice</span>
+              </button>
+            )}
+            {canManagePayments && (
+              <button
+                type="button"
+                onClick={() => openRecordPaymentModal()}
+                className="min-h-[40px] px-4 py-2 rounded-full bg-[#17807D] hover:bg-[#136B68] text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Receipt className="w-4 h-4 shrink-0" />
+                <span>Record Payment</span>
+              </button>
+            )}
+          </>
+        }
+        primaryAction={
+          canManageQuotes ? (
             <button
               type="button"
               onClick={openNewQuotationModal}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] text-xs font-extrabold flex items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>New Quotation</span>
             </button>
-          )}
-          {canManageInvoices && (
-            <button
-              type="button"
-              onClick={() => openNewInvoiceModal()}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] text-[#14161A] dark:text-[#F2F4F5] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <FilePlus2 className="w-4 h-4 text-[#17807D]" />
-              <span>Direct Invoice</span>
-            </button>
-          )}
-          {canManagePayments && (
-            <button
-              type="button"
-              onClick={() => openRecordPaymentModal()}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-[#17807D] hover:bg-[#136B68] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <Receipt className="w-4 h-4" />
-              <span>Record Payment</span>
-            </button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* 4 Pastel Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

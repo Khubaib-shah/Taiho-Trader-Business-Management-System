@@ -148,10 +148,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     <div className="space-y-5">
       {/* HEADER BAR + DATE FILTER BAR */}
       <PageHeader
-        breadcrumb="Taiho Trader · Operations Desk"
-        title={`${data.settings.companyName} — Overview`}
-        subtitle="Invoiced revenue vs received cash, branch P&L, sales pipeline, and after-sales service health"
-        secondaryActions={
+        title="Overview"
+        toolbar={
           <DateFilterBar
             layoutId="dashboardDateFilterPill"
             presets={ALL_TIME_DATE_PRESETS}

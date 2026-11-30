@@ -230,45 +230,74 @@ export const StatCard: React.FC<StatCardProps> = ({
 /* 4. PAGE HEADER & SEGMENTED TABS (DESIGN.md §8.2)                           */
 /* -------------------------------------------------------------------------- */
 
+export interface WorkspaceHeaderMeta {
+  dateLabel: string;
+  branchName: string;
+}
+
+const WorkspaceHeaderContext = React.createContext<WorkspaceHeaderMeta | null>(null);
+
+export const WorkspaceHeaderProvider: React.FC<{
+  value: WorkspaceHeaderMeta;
+  children: React.ReactNode;
+}> = ({ value, children }) => (
+  <WorkspaceHeaderContext.Provider value={value}>{children}</WorkspaceHeaderContext.Provider>
+);
+
+export function useWorkspaceHeaderMeta(): WorkspaceHeaderMeta | null {
+  return React.useContext(WorkspaceHeaderContext);
+}
+
 interface PageHeaderProps {
-  breadcrumb?: string;
   title: string;
   subtitle?: string;
+  toolbar?: React.ReactNode;
   secondaryActions?: React.ReactNode;
   primaryAction?: React.ReactNode;
   className?: string;
 }
 
 export const PageHeader: React.FC<PageHeaderProps> = ({
-  breadcrumb,
   title,
   subtitle,
+  toolbar,
   secondaryActions,
   primaryAction,
   className = '',
-}) => (
-  <div className={`flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5 ${className}`}>
-    <div className="min-w-0">
-      {breadcrumb && (
-        <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#636B76] dark:text-[#8A929C] mb-1">
-          {breadcrumb}
+}) => {
+  const workspaceMeta = useWorkspaceHeaderMeta();
+  const metaLine =
+    subtitle ??
+    (workspaceMeta ? `${workspaceMeta.dateLabel} · ${workspaceMeta.branchName}` : undefined);
+
+  return (
+    <div
+      className={`flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-4 gap-y-3 ${className}`}
+    >
+      <div className="min-w-0 mr-auto">
+        <h1 className="text-[22px] sm:text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-[#14161A] dark:text-[#F2F4F5] truncate">
+          {title}
+        </h1>
+        {metaLine && (
+          <p className="text-xs font-medium text-[#636B76] dark:text-[#8A929C] mt-0.5 truncate">
+            {metaLine}
+          </p>
+        )}
+      </div>
+
+      {toolbar && (
+        <div className="order-3 xl:order-2 w-full xl:w-auto shrink-0">{toolbar}</div>
+      )}
+
+      {(secondaryActions || primaryAction) && (
+        <div className="order-2 xl:order-3 flex flex-wrap items-center gap-2 shrink-0">
+          {secondaryActions}
+          {primaryAction}
         </div>
       )}
-      <h1 className="text-[22px] sm:text-[28px] leading-[28px] sm:leading-[34px] font-extrabold tracking-[-0.02em] text-[#14161A] dark:text-[#F2F4F5]">
-        {title}
-      </h1>
-      {subtitle && (
-        <p className="text-xs sm:text-sm text-[#636B76] dark:text-[#8A929C] mt-0.5">{subtitle}</p>
-      )}
     </div>
-    {(secondaryActions || primaryAction) && (
-      <div className="flex flex-wrap items-center gap-2 shrink-0">
-        {secondaryActions}
-        {primaryAction}
-      </div>
-    )}
-  </div>
-);
+  );
+};
 
 export interface SegmentedTabItem<T extends string = string> {
   key: T;

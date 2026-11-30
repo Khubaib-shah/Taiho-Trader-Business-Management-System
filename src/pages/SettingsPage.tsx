@@ -16,7 +16,7 @@ import { useAppStore } from '../store/useAppStore.ts';
 import { api } from '../services/api.ts';
 import { AppSettings, AuthUser, Branch, RoleKey } from '../types/index.ts';
 import { Modal } from '../components/common/Modal.tsx';
-import { SegmentedTabs, SegmentedTabItem } from '../components/common/DesignSystem.tsx';
+import { PageHeader, SegmentedTabs, SegmentedTabItem } from '../components/common/DesignSystem.tsx';
 import { hasPermission, ROLE_LABELS } from '../utils/rbac.ts';
 import { formatDate } from '../utils/formatters.ts';
 
@@ -209,26 +209,21 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ currentUser }) => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#14161A] dark:text-[#F2F4F5]">
-            System Settings &amp; Administration
-          </h1>
-          <p className="text-sm text-[#636B76] dark:text-[#8A929C]">
-            Company profile, document numbering, optional inventory mode, 3-branch configuration, and multi-role access control
-          </p>
-        </div>
-        {workspace === 'demo' && (
-          <button
-            type="button"
-            onClick={() => resetDemoWorkspace()}
-            className="min-h-[40px] px-4 py-2 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-[#17807D]" />
-            <span>Reset Demo Data</span>
-          </button>
-        )}
-      </div>
+      <PageHeader
+        title="Settings"
+        primaryAction={
+          workspace === 'demo' ? (
+            <button
+              type="button"
+              onClick={() => resetDemoWorkspace()}
+              className="min-h-[40px] px-4 py-2 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-[#17807D] shrink-0" />
+              <span>Reset Demo Data</span>
+            </button>
+          ) : undefined
+        }
+      />
 
       {/* Navigation Tabs */}
       <div className="bg-white dark:bg-[#181B1F] rounded-[24px] p-5 border border-[#E3E6E8]/70 dark:border-[#2A2F35] shadow-sm space-y-6">

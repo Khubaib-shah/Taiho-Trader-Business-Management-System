@@ -21,6 +21,7 @@ import {
   DatePreset,
   getDatePresetRange,
 } from '../components/common/DatePicker.tsx';
+import { PageHeader } from '../components/common/DesignSystem.tsx';
 import { formatDate, formatPKR } from '../utils/formatters.ts';
 import {
   computeFinancialSummary,
@@ -483,16 +484,9 @@ export const FinancePage: React.FC<FinancePageProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#14161A] dark:text-[#F2F4F5]">
-            Finance, Expenses &amp; Management Reports
-          </h1>
-          <p className="text-sm text-[#636B76] dark:text-[#8A929C]">
-            Strict Revenue vs. Cash separation, COGS-backed Profit &amp; Loss, and 12 Excel-ready business reports
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        title="Finance & Reports"
+        toolbar={
           <DateFilterBar
             layoutId="financeDateFilterPill"
             presets={ALL_TIME_DATE_PRESETS}
@@ -503,18 +497,20 @@ export const FinancePage: React.FC<FinancePageProps> = ({
             onPresetChange={handlePresetChange}
             onClear={handleClearDates}
           />
-          {canManageExpenses && (
+        }
+        primaryAction={
+          canManageExpenses ? (
             <button
               type="button"
               onClick={() => setExpenseModalOpen(true)}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>Record Expense</span>
             </button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* 4 Financial KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

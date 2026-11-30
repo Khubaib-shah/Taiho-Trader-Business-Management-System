@@ -27,6 +27,7 @@ import { getLocalPakistanDate } from '../../utils/taihoMath.ts';
 import { APPLE_BUBBLE_SPRING } from '../../utils/appleBubbleMotion.ts';
 import { AppleBubbleButton } from '../common/AppleBubbleButton.tsx';
 import { PWAInstallButton } from '../common/PWAInstallButton.tsx';
+import { WorkspaceHeaderProvider } from '../common/DesignSystem.tsx';
 import { AuthUser, Branch, PermissionKey, RoleKey } from '../../types/index.ts';
 import { hasAnyPermission, hasPermission, ROLE_LABELS } from '../../utils/rbac.ts';
 
@@ -59,17 +60,6 @@ interface FloatingIslandShellProps {
   onLogout?: () => void;
   children: React.ReactNode;
 }
-
-const PAGE_TITLES: Record<NavItemKey, string> = {
-  dashboard: 'Overview',
-  crm: 'CRM & Customers',
-  sales: 'Sales & Billing',
-  products: 'Machinery Catalog',
-  procurement: 'Suppliers & POs',
-  operations: 'Operations & Service',
-  finance: 'Finance & Reports',
-  settings: 'Settings',
-};
 
 const NAV_PERMISSIONS: Record<NavItemKey, PermissionKey[]> = {
   dashboard: ['dashboard.view'],
@@ -686,25 +676,25 @@ export const FloatingIslandShell: React.FC<FloatingIslandShellProps> = ({
       </motion.div>
 
       {/* MOBILE & TABLET FLOATING HEADER (< xl) */}
-      <header className="xl:hidden px-4 sm:px-6 pt-3 pb-1 space-y-3">
-        <div className="flex items-center justify-between">
+      <header className="xl:hidden px-4 sm:px-6 pt-3 pb-1">
+        <div className="flex items-center justify-between gap-2">
           <AppleBubbleButton
             type="button"
             onClick={() => onSelectTab('dashboard')}
             aria-label="Taiho Trader Home"
             hoverScale={1.04}
             tapScale={0.88}
-            className="w-11 h-11 rounded-[16px] bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] shadow-[0_1px_2px_rgba(20,22,26,0.04),0_6px_18px_rgba(20,22,26,0.05)] flex items-center justify-center p-1 cursor-pointer"
+            className="w-11 h-11 shrink-0 rounded-[16px] bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] shadow-[0_1px_2px_rgba(20,22,26,0.04),0_6px_18px_rgba(20,22,26,0.05)] flex items-center justify-center p-1 cursor-pointer"
           >
             {renderBrandMark('w-full h-full rounded-[11px]')}
           </AppleBubbleButton>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <select
               aria-label="Filter Branch"
               value={selectedBranchId}
               onChange={(e) => onSelectBranch(Number(e.target.value))}
-              className="h-10 px-3 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] text-xs font-semibold text-[#14161A] dark:text-[#F2F4F5]"
+              className="h-10 max-w-[146px] sm:max-w-none px-2.5 sm:px-3 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] text-xs font-semibold text-[#14161A] dark:text-[#F2F4F5] truncate"
             >
               {canViewAllBranches && <option value={0}>All Branches</option>}
               {accessibleBranches.map((b) => (
@@ -715,11 +705,25 @@ export const FloatingIslandShell: React.FC<FloatingIslandShellProps> = ({
             </select>
             <AppleBubbleButton
               type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              hoverScale={1.05}
+              tapScale={0.88}
+              className="w-10 h-10 shrink-0 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] flex items-center justify-center text-[#14161A] dark:text-[#F6E7A1] cursor-pointer"
+            >
+              {theme === 'dark' ? (
+                <Sun className="relative z-10 w-4 h-4" />
+              ) : (
+                <Moon className="relative z-10 w-4 h-4" />
+              )}
+            </AppleBubbleButton>
+            <AppleBubbleButton
+              type="button"
               onClick={quickActionHandler}
               aria-label={quickActionLabel}
               hoverScale={1.05}
               tapScale={0.88}
-              className="w-10 h-10 rounded-full bg-[#D4F56B] text-[#14161A] flex items-center justify-center cursor-pointer"
+              className="w-10 h-10 shrink-0 rounded-full bg-[#D4F56B] text-[#14161A] flex items-center justify-center cursor-pointer"
             >
               <Plus className="relative z-10 w-5 h-5 stroke-[2.2]" />
             </AppleBubbleButton>
@@ -729,40 +733,11 @@ export const FloatingIslandShell: React.FC<FloatingIslandShellProps> = ({
               aria-label="Open Navigation Menu"
               hoverScale={1.05}
               tapScale={0.88}
-              className="w-10 h-10 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] flex items-center justify-center text-[#14161A] dark:text-white cursor-pointer"
+              className="w-10 h-10 shrink-0 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] flex items-center justify-center text-[#14161A] dark:text-white cursor-pointer"
             >
               <Menu className="relative z-10 w-5 h-5" />
             </AppleBubbleButton>
           </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <div className="text-[22px] sm:text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-[#14161A] dark:text-[#F2F4F5] truncate">
-                {PAGE_TITLES[currentTab]}
-              </div>
-              {isDemoMode && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#17807D]/15 text-[#17807D] dark:bg-[#D4F56B]/20 dark:text-[#D4F56B] shrink-0">
-                  Demo
-                </span>
-              )}
-            </div>
-            <div className="text-xs font-medium text-[#636B76] dark:text-[#8A929C] mt-0.5">
-              {todayFormatted} · {selectedBranchName}
-            </div>
-          </div>
-
-          <AppleBubbleButton
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            hoverScale={1.05}
-            tapScale={0.88}
-            className="w-10 h-10 rounded-[14px] bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] flex items-center justify-center text-[#14161A] dark:text-[#F6E7A1] cursor-pointer shrink-0"
-          >
-            {theme === 'dark' ? <Sun className="relative z-10 w-4 h-4" /> : <Moon className="relative z-10 w-4 h-4" />}
-          </AppleBubbleButton>
         </div>
       </header>
 
@@ -1019,15 +994,17 @@ export const FloatingIslandShell: React.FC<FloatingIslandShellProps> = ({
           </div>
         )}
 
-        <motion.div
-          key={currentTab}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
-          className="w-full"
-        >
-          {children}
-        </motion.div>
+        <WorkspaceHeaderProvider value={{ dateLabel: todayFormatted, branchName: selectedBranchName }}>
+          <motion.div
+            key={currentTab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            className="w-full"
+          >
+            {children}
+          </motion.div>
+        </WorkspaceHeaderProvider>
       </main>
 
       {/* WORKFLOW GUIDE MODAL */}

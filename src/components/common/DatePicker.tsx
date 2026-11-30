@@ -112,9 +112,9 @@ export const DateFilterBar: React.FC<DateFilterBarProps> = ({
   layoutId = 'dateFilterPresetPill',
   className = '',
 }) => (
-  <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+  <div className={`flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto ${className}`}>
     {onPresetChange && (
-      <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35]">
+      <div className="flex sm:inline-flex items-center gap-0.5 p-1 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] w-full sm:w-auto shrink-0">
         {presets.map((opt) => {
           const active = preset === opt.value;
           return (
@@ -122,7 +122,7 @@ export const DateFilterBar: React.FC<DateFilterBarProps> = ({
               key={opt.value}
               type="button"
               onClick={() => onPresetChange(opt.value)}
-              className={`relative px-3 py-1.5 rounded-full text-[11px] font-bold uppercase cursor-pointer transition-colors ${
+              className={`relative flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-bold uppercase whitespace-nowrap text-center cursor-pointer transition-colors ${
                 active
                   ? 'text-[#14161A]'
                   : 'text-[#636B76] dark:text-[#8A929C] hover:text-[#14161A] dark:hover:text-white'
@@ -142,30 +142,32 @@ export const DateFilterBar: React.FC<DateFilterBarProps> = ({
       </div>
     )}
 
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:flex sm:items-center items-center gap-2 w-full sm:w-auto text-xs">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:flex sm:items-center items-center gap-1.5 sm:gap-2 w-full sm:w-auto text-xs shrink-0">
       <input
         type="date"
         aria-label="From date"
         value={from}
         max={to || undefined}
         onChange={(e) => onChange({ from: e.target.value, to })}
-        className="w-full min-w-0 sm:w-auto h-9 px-3 rounded-full border border-[#E3E6E8] dark:border-[#2A2F35] bg-[#F3F5F6] dark:bg-[#1F2328] text-[#14161A] dark:text-[#F2F4F5] font-mono tabular-nums text-[11px] sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#D4F56B]"
+        className="w-full min-w-0 sm:w-[132px] h-9 px-2.5 sm:px-3 rounded-full border border-[#E3E6E8] dark:border-[#2A2F35] bg-white dark:bg-[#181B1F] text-[#14161A] dark:text-[#F2F4F5] font-mono tabular-nums text-[11px] focus:outline-none focus:ring-2 focus:ring-[#D4F56B]"
       />
-      <span className="text-[#636B76] dark:text-[#8A929C] text-center font-semibold">to</span>
+      <span className="text-[#636B76] dark:text-[#8A929C] text-center font-semibold text-[11px] whitespace-nowrap">
+        to
+      </span>
       <input
         type="date"
         aria-label="To date"
         value={to}
         min={from || undefined}
         onChange={(e) => onChange({ from, to: e.target.value })}
-        className="w-full min-w-0 sm:w-auto h-9 px-3 rounded-full border border-[#E3E6E8] dark:border-[#2A2F35] bg-[#F3F5F6] dark:bg-[#1F2328] text-[#14161A] dark:text-[#F2F4F5] font-mono tabular-nums text-[11px] sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#D4F56B]"
+        className="w-full min-w-0 sm:w-[132px] h-9 px-2.5 sm:px-3 rounded-full border border-[#E3E6E8] dark:border-[#2A2F35] bg-white dark:bg-[#181B1F] text-[#14161A] dark:text-[#F2F4F5] font-mono tabular-nums text-[11px] focus:outline-none focus:ring-2 focus:ring-[#D4F56B]"
       />
       {onClear && (from || to) && (
         <button
           type="button"
           onClick={onClear}
           aria-label="Clear dates"
-          className="col-span-3 sm:col-span-1 h-9 px-3 rounded-full border border-[#E3E6E8] dark:border-[#2A2F35] bg-white dark:bg-[#181B1F] text-[11px] font-bold text-[#636B76] hover:text-[#14161A] dark:hover:text-white inline-flex items-center justify-center gap-1 cursor-pointer"
+          className="col-span-3 sm:col-span-1 h-9 px-3 rounded-full border border-[#E3E6E8] dark:border-[#2A2F35] bg-white dark:bg-[#181B1F] text-[11px] font-bold text-[#636B76] hover:text-[#14161A] dark:hover:text-white inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
         >
           <X className="w-3.5 h-3.5" />
           <span>Reset</span>

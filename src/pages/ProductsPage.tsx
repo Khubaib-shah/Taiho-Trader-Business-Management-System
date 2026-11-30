@@ -7,6 +7,7 @@ import { DataTable, DataTableColumn } from '../components/common/DataTable.tsx';
 import { Modal } from '../components/common/Modal.tsx';
 import { ConfirmDeleteButton } from '../components/common/ConfirmDeleteButton.tsx';
 import { AppleBubbleButton } from '../components/common/AppleBubbleButton.tsx';
+import { PageHeader } from '../components/common/DesignSystem.tsx';
 import { formatPKR } from '../utils/formatters.ts';
 import { hasAnyPermission, hasPermission } from '../utils/rbac.ts';
 
@@ -288,52 +289,45 @@ export const ProductsPage: React.FC<ProductsPageProps> = ({ currentUser }) => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-[-0.02em] text-[#14161A] dark:text-[#F2F4F5]">
-            Products &amp; Industrial Machinery
-          </h1>
-          <p className="text-xs text-[#636B76] dark:text-[#8A929C] mt-0.5">
-            Flexible key-value technical specifications, warranty terms, and internal cost separation
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title="Machinery Catalog"
+        secondaryActions={
           <div className="inline-flex p-1 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35]">
             <button
               type="button"
               onClick={() => setSubTab('catalog')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
-                subTab === 'catalog' ? 'bg-[#D4F56B] text-[#14161A]' : 'text-[#636B76]'
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                subTab === 'catalog' ? 'bg-[#D4F56B] text-[#14161A]' : 'text-[#636B76] dark:text-[#8A929C]'
               }`}
             >
-              <Cog className="w-3.5 h-3.5" />
-              Catalog ({filteredProducts.length})
+              <Cog className="w-3.5 h-3.5 shrink-0" />
+              <span>Catalog ({filteredProducts.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setSubTab('taxonomy')}
-              className={`px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer ${
-                subTab === 'taxonomy' ? 'bg-[#D4F56B] text-[#14161A]' : 'text-[#636B76]'
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                subTab === 'taxonomy' ? 'bg-[#D4F56B] text-[#14161A]' : 'text-[#636B76] dark:text-[#8A929C]'
               }`}
             >
-              <Tags className="w-3.5 h-3.5" />
-              Categories &amp; Brands
+              <Tags className="w-3.5 h-3.5 shrink-0" />
+              <span>Categories &amp; Brands</span>
             </button>
           </div>
-
-          {canManage && subTab === 'catalog' && (
+        }
+        primaryAction={
+          canManage && subTab === 'catalog' ? (
             <AppleBubbleButton
               type="button"
               onClick={openNewProduct}
-              className="h-10 px-4 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+              className="h-10 px-4 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <Plus className="w-4 h-4 stroke-[2.5] shrink-0" />
               <span>Add Machinery</span>
             </AppleBubbleButton>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {subTab === 'catalog' ? (
         <DataTable

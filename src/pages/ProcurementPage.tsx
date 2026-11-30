@@ -20,7 +20,7 @@ import {
 } from '../types/index.ts';
 import { DataTable, DataTableColumn } from '../components/common/DataTable.tsx';
 import { Modal } from '../components/common/Modal.tsx';
-import { SegmentedTabs, SegmentedTabItem } from '../components/common/DesignSystem.tsx';
+import { PageHeader, SegmentedTabs, SegmentedTabItem } from '../components/common/DesignSystem.tsx';
 import { DatePicker } from '../components/common/DatePicker.tsx';
 import { formatDate, formatPKR } from '../utils/formatters.ts';
 import {
@@ -613,55 +613,52 @@ export const ProcurementPage: React.FC<ProcurementPageProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#14161A] dark:text-[#F2F4F5]">
-            Suppliers &amp; Procurement
-          </h1>
-          <p className="text-sm text-[#636B76] dark:text-[#8A929C]">
-            OEM machinery vendors, purchase orders, goods receipts, and supplier payable tracking
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {canManagePurchases && (
+      <PageHeader
+        title="Suppliers & POs"
+        secondaryActions={
+          <>
+            {canManageSuppliers && (
+              <button
+                type="button"
+                onClick={() => setSupplierModalOpen(true)}
+                className="min-h-[40px] px-4 py-2 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Building2 className="w-4 h-4 text-[#17807D] shrink-0" />
+                <span>Add Supplier</span>
+              </button>
+            )}
+            {canManagePurchases && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPayForm({
+                    ...payForm,
+                    supplierId: data.suppliers[0]?.id || 0,
+                    branchId: defaultBranchId,
+                  });
+                  setPayModalOpen(true);
+                }}
+                className="min-h-[40px] px-4 py-2 rounded-full bg-[#17807D] hover:bg-[#136B68] text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <CreditCard className="w-4 h-4 shrink-0" />
+                <span>Supplier Payment</span>
+              </button>
+            )}
+          </>
+        }
+        primaryAction={
+          canManagePurchases ? (
             <button
               type="button"
               onClick={openNewPoModal}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>New Purchase Order</span>
             </button>
-          )}
-          {canManageSuppliers && (
-            <button
-              type="button"
-              onClick={() => setSupplierModalOpen(true)}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <Building2 className="w-4 h-4 text-[#17807D]" />
-              <span>Add Supplier</span>
-            </button>
-          )}
-          {canManagePurchases && (
-            <button
-              type="button"
-              onClick={() => {
-                setPayForm({
-                  ...payForm,
-                  supplierId: data.suppliers[0]?.id || 0,
-                  branchId: defaultBranchId,
-                });
-                setPayModalOpen(true);
-              }}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-[#17807D] hover:bg-[#136B68] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <CreditCard className="w-4 h-4" />
-              <span>Supplier Payment</span>
-            </button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
