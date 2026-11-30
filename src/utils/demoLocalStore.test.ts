@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { demoLocalStore } from './demoLocalStore.ts';
+import {
+  DEMO_SESSION_TTL_MS,
+  demoLocalStore,
+  isStorageEntryExpired,
+} from './demoLocalStore.ts';
 
 test('demoLocalStore activates cleanly with 3 Pakistan branches and supports quotation revision + conversion', () => {
   const { user } = demoLocalStore.activateSession({ resetToFresh: true });
@@ -78,6 +82,69 @@ test('demoLocalStore activates cleanly with 3 Pakistan branches and supports quo
   // Toggle optional Inventory OFF and ensure settings persist
   const updatedSettings = demoLocalStore.updateSettings({ inventoryEnabled: false });
   assert.equal(updatedSettings.inventoryEnabled, false);
+
+  demoLocalStore.clearSession();
+});
+
+test('isStorageEntryExpired strictly enforces finite expiry timestamps', () => {
+  const t0 = 1_700_000_000_000;
+  assert.equal(isStorageEntryExpired(undefined, t0), true);
+  assert.equal(isStorageEntryExpired(null, t0), true);
+  assert.equal(isStorageEntryExpired(NaN, t0), true);
+  assert.equal(isStorageEntryExpired(t0 + 1, t0), false);
+  assert.equal(isStorageEntryExpired(t0, t0), true);
+  assert.equal(isStorageEntryExpired(t0 - 1, t0), true);
+});
+
+test('1-hour session preserves created data before expiry, wipes all local data at 1 hour, and reloads fresh mock DB on next login', () => {
+  assert.equal(DEMO_SESSION_TTL_MS, 60 * 60 * 1000);
+  const start = Date.now();
+  const session = demoLocalStore.activateSession({ resetToFresh: true, nowMs: start });
+  assert.equal(session.expiresAt, start + DEMO_SESSION_TTL_MS);
+
+  // Create a custom customer inside the active 1-hour session
+  const baseCount = demoLocalStore.getBootstrap().customers.length;
+  const created = demoLocalStore.createCustomer({
+    name: 'Temp 1-Hour Expiry Mills',
+    phone: '+92 300 0001122',
+    city: 'Lahore',
+  });
+  assert.equal(created.name, 'Temp 1-Hour Expiry Mills');
+
+  // 59 minutes and 59 seconds later: still active & created data still preserved
+  const almostExpired = start + DEMO_SESSION_TTL_MS - 1_000;
+  assert.equal(demoLocalStore.isSessionActive(almostExpired), true);
+  assert.equal(demoLocalStore.getSessionRemainingMs(almostExpired), 1_000);
+  assert.equal(
+    demoLocalStore.getBootstrap().customers.some((c) => c.name === 'Temp 1-Hour Expiry Mills'),
+    true
+  );
+
+  // Switching demo roles must preserve the original 1-hour expiry deadline (not extend it)
+  const users = demoLocalStore.getBootstrap().users;
+  if (users.length > 1) {
+    demoLocalStore.switchDemoRole(users[1].id, almostExpired);
+    assert.equal(demoLocalStore.getSessionExpiry(almostExpired), start + DEMO_SESSION_TTL_MS);
+  }
+
+  // Exactly 1 hour later: session expires and purges stored session + created data
+  const expiredAt = start + DEMO_SESSION_TTL_MS;
+  const check = demoLocalStore.getSessionUser(expiredAt);
+  assert.equal(check.authenticated, false);
+  assert.equal(check.user, null);
+  assert.equal(check.expired, true);
+  assert.equal(demoLocalStore.isSessionActive(expiredAt), false);
+  assert.equal(demoLocalStore.getSessionRemainingMs(expiredAt), 0);
+
+  // Re-logging in starts a brand-new 1-hour session with fresh mock seed data (no Temp customer)
+  const nextLogin = demoLocalStore.activateSession({ resetToFresh: true, nowMs: expiredAt + 5_000 });
+  assert.equal(nextLogin.expiresAt, expiredAt + 5_000 + DEMO_SESSION_TTL_MS);
+  const reloaded = demoLocalStore.getBootstrap();
+  assert.equal(reloaded.customers.length, baseCount);
+  assert.equal(
+    reloaded.customers.some((c) => c.name === 'Temp 1-Hour Expiry Mills'),
+    false
+  );
 
   demoLocalStore.clearSession();
 });

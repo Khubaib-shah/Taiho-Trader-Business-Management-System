@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
-import { RoleKey, WorkspaceMode } from '../types/index.ts';
-import { normalizeRoles } from './rbac.ts';
+import type { RoleKey, WorkspaceMode } from '../types/index.js';
+import { normalizeRoles } from './rbac.js';
 
 export interface SessionUser {
   id: number;

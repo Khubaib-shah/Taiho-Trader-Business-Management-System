@@ -32,9 +32,12 @@ import { matchStaticDemoCredentials } from '../utils/taihoSeedData.ts';
 
 // Store session bearer token in JS memory only (never in localStorage/sessionStorage)
 let memoryAuthToken: string | null = null;
-let unauthorizedHandler: (() => void) | null = null;
+let activeWorkspaceMode: 'real' | 'demo' = 'real';
+let unauthorizedHandler: ((reason?: 'expired' | 'unauthorized') => void) | null = null;
 
-export function setUnauthorizedHandler(handler: (() => void) | null): void {
+export function setUnauthorizedHandler(
+  handler: ((reason?: 'expired' | 'unauthorized') => void) | null
+): void {
   unauthorizedHandler = handler;
 }
 
@@ -42,7 +45,18 @@ export function setMemoryAuthToken(token: string | null): void {
   memoryAuthToken = token;
 }
 
+function handleExpiredLocalSession(): never {
+  activeWorkspaceMode = 'real';
+  demoLocalStore.clearSession();
+  unauthorizedHandler?.('expired');
+  throw new Error('Your 1-hour session has expired. Please sign in again.');
+}
+
 async function apiFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  // Guard: if a local demo session just expired before a request, force clean logout instead of hitting backend
+  if (activeWorkspaceMode === 'demo' && !url.startsWith('/api/auth/')) {
+    handleExpiredLocalSession();
+  }
   const headers = new Headers(init.headers);
   headers.set('X-Requested-With', 'TaihoTraderBMS');
   if (memoryAuthToken && !headers.has('Authorization')) {
@@ -58,7 +72,7 @@ async function apiFetch(url: string, init: RequestInit = {}): Promise<Response> 
     !url.startsWith('/api/auth/')
   ) {
     memoryAuthToken = null;
-    unauthorizedHandler?.();
+    unauthorizedHandler?.('unauthorized');
   }
   return res;
 }
@@ -94,6 +108,7 @@ export const api = {
       }
     },
     claimAdmin: async (payload: { name: string; email: string; password: string }) => {
+      activeWorkspaceMode = 'real';
       demoLocalStore.clearSession();
       const res = await apiFetch('/api/auth/claim-admin', {
         method: 'POST',
@@ -104,19 +119,27 @@ export const api = {
       setMemoryAuthToken(data.token || null);
       return data;
     },
-    me: () => {
-      if (isDemo()) {
-        return runLocal(() => demoLocalStore.getSessionUser());
+    me: (): Promise<{ authenticated: boolean; user: AuthUser | null; expired?: boolean }> => {
+      const localCheck = demoLocalStore.getSessionUser();
+      if (localCheck.authenticated && localCheck.user) {
+        activeWorkspaceMode = 'demo';
+        return Promise.resolve(localCheck);
       }
-      return apiFetch('/api/auth/me').then((r) =>
-        parseJson<{ authenticated: boolean; user: AuthUser | null }>(r)
-      );
+      activeWorkspaceMode = 'real';
+      if (localCheck.expired) {
+        return Promise.resolve(localCheck);
+      }
+      return apiFetch('/api/auth/me')
+        .then((r) => parseJson<{ authenticated: boolean; user: AuthUser | null; expired?: boolean }>(r))
+        .catch(() => ({ authenticated: false, user: null, expired: false }));
     },
     login: async (credentials: { email: string; password: string }) => {
       if (matchStaticDemoCredentials(credentials.email, credentials.password)) {
         setMemoryAuthToken(null);
+        activeWorkspaceMode = 'demo';
         return runLocal(() => demoLocalStore.activateSession({ resetToFresh: true }));
       }
+      activeWorkspaceMode = 'real';
       demoLocalStore.clearSession();
       const res = await apiFetch('/api/auth/login', {
         method: 'POST',
@@ -129,13 +152,18 @@ export const api = {
     },
     demoLogin: async () => {
       setMemoryAuthToken(null);
+      activeWorkspaceMode = 'demo';
       return runLocal(() => demoLocalStore.activateSession({ resetToFresh: true }));
     },
     switchDemoRole: async (userId: number) => {
+      if (!isDemo()) {
+        handleExpiredLocalSession();
+      }
       return runLocal(() => demoLocalStore.switchDemoRole(userId));
     },
     logout: async () => {
-      if (isDemo()) {
+      if (activeWorkspaceMode === 'demo' || demoLocalStore.isSessionActive()) {
+        activeWorkspaceMode = 'real';
         demoLocalStore.clearSession();
         setMemoryAuthToken(null);
         return;
@@ -143,6 +171,8 @@ export const api = {
       try {
         await apiFetch('/api/auth/logout', { method: 'POST' });
       } finally {
+        activeWorkspaceMode = 'real';
+        demoLocalStore.clearSession();
         setMemoryAuthToken(null);
       }
     },
@@ -154,6 +184,9 @@ export const api = {
   },
 
   resetDemo: (): Promise<BootstrapData> => {
+    if (!isDemo()) {
+      return Promise.resolve().then(() => handleExpiredLocalSession());
+    }
     return runLocal(() => demoLocalStore.resetDemo());
   },
 

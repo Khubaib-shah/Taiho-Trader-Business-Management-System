@@ -1,4 +1,4 @@
-import {
+import type {
   BootstrapData,
   DocumentLineItem,
   Invoice,
@@ -8,7 +8,7 @@ import {
   QuotationStatus,
   SalesOrderStatus,
   ServiceStatus,
-} from '../types/index.ts';
+} from '../types/index.js';
 
 const PKT_OFFSET_MS = 5 * 3600 * 1000;
 const DAY_MS = 24 * 3600 * 1000;

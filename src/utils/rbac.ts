@@ -1,4 +1,4 @@
-import { PermissionKey, RoleKey } from '../types/index.ts';
+import type { PermissionKey, RoleKey } from '../types/index.js';
 
 export const ROLE_LABELS: Record<RoleKey, string> = {
   admin: 'Owner / Admin',

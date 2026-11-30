@@ -421,6 +421,7 @@ interface InteractiveBarChartProps {
   onFullReport?: () => void;
   fullReportLabel?: string;
   emptyMessage?: string;
+  className?: string;
 }
 
 export const InteractiveBarChart: React.FC<InteractiveBarChartProps> = ({
@@ -437,6 +438,7 @@ export const InteractiveBarChart: React.FC<InteractiveBarChartProps> = ({
   onFullReport,
   fullReportLabel = 'Full Report',
   emptyMessage = 'No data available for this range.',
+  className = '',
 }) => {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
 
@@ -457,9 +459,11 @@ export const InteractiveBarChart: React.FC<InteractiveBarChartProps> = ({
   }, [visibleData, selectedKey]);
 
   return (
-    <div className="rounded-[20px] p-5 bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] shadow-[0_1px_2px_rgba(20,22,26,0.04),0_8px_24px_rgba(20,22,26,0.05)] flex flex-col justify-between gap-4">
+    <div
+      className={`h-full rounded-[20px] p-5 bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] shadow-[0_1px_2px_rgba(20,22,26,0.04),0_8px_24px_rgba(20,22,26,0.05)] flex flex-col gap-4 ${className}`}
+    >
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 shrink-0">
         <div>
           <h2 className="text-sm sm:text-base font-bold text-[#14161A] dark:text-[#F2F4F5]">
             {title}
@@ -515,7 +519,7 @@ export const InteractiveBarChart: React.FC<InteractiveBarChartProps> = ({
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-[11px] font-bold text-[#4A515B] dark:text-[#A3AAB3]">
+      <div className="flex flex-wrap items-center gap-4 text-[11px] font-bold text-[#4A515B] dark:text-[#A3AAB3] shrink-0">
         <span className="inline-flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#C9C3F5]" />
           {primaryLabel}
@@ -537,15 +541,26 @@ export const InteractiveBarChart: React.FC<InteractiveBarChartProps> = ({
 
       {/* Paired Bars */}
       {visibleData.length === 0 ? (
-        <div className="h-44 flex items-center justify-center text-xs text-[#636B76] dark:text-[#8A929C] rounded-[14px] bg-[#F8F9FA] dark:bg-[#20242A]">
+        <div className="flex-1 min-h-[240px] flex items-center justify-center text-xs text-[#636B76] dark:text-[#8A929C] rounded-[14px] bg-[#F8F9FA] dark:bg-[#20242A]">
           {emptyMessage}
         </div>
       ) : (
-        <div className="h-48 flex items-end gap-1.5 sm:gap-2 pt-2 overflow-x-auto no-scrollbar">
+        <div className="relative flex-1 min-h-[240px] flex items-stretch gap-1.5 sm:gap-2 pt-2 overflow-x-auto no-scrollbar">
+          {/* Subtle Horizontal Plot Guides */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-1 top-3 bottom-8 flex flex-col justify-between z-0"
+          >
+            <div className="border-t border-dashed border-[#E3E6E8]/75 dark:border-[#2A2F35]/75" />
+            <div className="border-t border-dashed border-[#E3E6E8]/75 dark:border-[#2A2F35]/75" />
+            <div className="border-t border-dashed border-[#E3E6E8]/75 dark:border-[#2A2F35]/75" />
+            <div className="border-t border-[#E3E6E8] dark:border-[#2A2F35]" />
+          </div>
+
           {visibleData.map((d) => {
             const isSelected = inspected?.key === d.key;
-            const pPct = d.primary > 0 ? Math.max(6, Math.round((d.primary / maxValue) * 100)) : 4;
-            const sPct = d.secondary > 0 ? Math.max(6, Math.round((d.secondary / maxValue) * 100)) : 4;
+            const pPct = d.primary > 0 ? Math.max(6, Math.round((d.primary / maxValue) * 100)) : 3;
+            const sPct = d.secondary > 0 ? Math.max(6, Math.round((d.secondary / maxValue) * 100)) : 3;
 
             return (
               <button
@@ -554,28 +569,28 @@ export const InteractiveBarChart: React.FC<InteractiveBarChartProps> = ({
                 onClick={() => setSelectedKey(d.key)}
                 aria-label={`Inspect ${d.fullLabel || d.label}`}
                 aria-pressed={isSelected}
-                className={`flex-1 min-w-[44px] h-full flex flex-col items-center justify-end gap-2 p-1.5 rounded-xl transition-colors cursor-pointer ${
+                className={`relative z-10 flex-1 min-w-[44px] flex flex-col items-center justify-end gap-2 p-1.5 rounded-xl transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-[#F3F5F6] dark:bg-[#20242A]'
-                    : 'hover:bg-[#F8F9FA] dark:hover:bg-[#1F2328]/70'
+                    ? 'bg-[#F3F5F6]/90 dark:bg-[#20242A]/90'
+                    : 'hover:bg-[#F8F9FA]/80 dark:hover:bg-[#1F2328]/60'
                 }`}
               >
-                <div className="w-full h-36 flex items-end justify-center gap-1">
+                <div className="flex-1 w-full min-h-[190px] flex items-end justify-center gap-1.5 pt-1">
                   <div
                     style={{ height: `${pPct}%` }}
-                    className={`w-full max-w-[18px] rounded-t-[6px] transition-all duration-300 ${
+                    className={`w-full max-w-[20px] rounded-t-[6px] transition-all duration-300 ${
                       d.primary > 0 ? 'bg-[#C9C3F5]' : 'bg-[#E3E6E8] dark:bg-[#2A2F35]'
                     }`}
                   />
                   <div
                     style={{ height: `${sPct}%` }}
-                    className={`w-full max-w-[18px] rounded-t-[6px] transition-all duration-300 ${
+                    className={`w-full max-w-[20px] rounded-t-[6px] transition-all duration-300 ${
                       d.secondary > 0 ? 'bg-[#92E2B3]' : 'bg-[#E3E6E8] dark:bg-[#2A2F35]'
                     }`}
                   />
                 </div>
                 <span
-                  className={`text-[10px] font-mono tabular-nums whitespace-nowrap ${
+                  className={`text-[10px] font-mono tabular-nums whitespace-nowrap shrink-0 ${
                     isSelected
                       ? 'font-extrabold text-[#14161A] dark:text-[#D4F56B]'
                       : 'text-[#636B76] dark:text-[#8A929C]'

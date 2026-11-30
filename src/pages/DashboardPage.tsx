@@ -250,9 +250,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       )}
 
       {/* PRIMARY BENTO ROW: TAP-TO-INSPECT BAR CHART + DEEP TEAL BRANCH HERO CARD */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-8 flex flex-col">
           <InteractiveBarChart
+            className="flex-1"
             title="Invoiced Revenue vs Cash Received"
             subtitle="Accrual revenue kept strictly separate from cash collections"
             data={chartData}
@@ -274,8 +275,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
 
         {/* Deep Teal Branch Performance & Quick Desk Actions Card (§8.10) */}
-        <div className="lg:col-span-4 rounded-[20px] p-5 bg-[#17807D] dark:bg-[#146B69] text-white shadow-[0_8px_24px_rgba(23,128,125,0.22)] flex flex-col justify-between space-y-4">
-          <div className="space-y-3.5">
+        <div className="lg:col-span-4 h-full rounded-[20px] p-5 bg-[#17807D] dark:bg-[#146B69] text-white shadow-[0_8px_24px_rgba(23,128,125,0.22)] flex flex-col justify-between gap-4">
+          <div className="space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="text-[11px] font-extrabold tracking-[0.08em] uppercase text-[#D4F56B]">
@@ -291,34 +292,34 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </span>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {branchBreakdown.map((b) => (
                 <div
                   key={b.branchId}
-                  className="rounded-[16px] bg-white/10 border border-white/15 p-3.5"
+                  className="rounded-[14px] bg-white/10 border border-white/15 px-3.5 py-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-extrabold">{b.branchName}</span>
-                    <span className="text-xs tabular-nums font-bold text-[#D4F56B]">
+                    <span className="text-xs font-mono tabular-nums font-bold text-[#D4F56B]">
                       Net {formatPKR(b.netProfit, currency)}
                     </span>
                   </div>
-                  <div className="mt-2 grid grid-cols-3 gap-2 text-[11px] text-white/80">
-                    <div>
+                  <div className="mt-1.5 grid grid-cols-3 gap-2 text-[11px] text-white/80">
+                    <div className="min-w-0">
                       <div className="text-[10px] uppercase tracking-wider opacity-70">Invoiced</div>
-                      <div className="tabular-nums font-bold text-white">
+                      <div className="font-mono tabular-nums font-bold text-white truncate">
                         {formatPKR(b.invoicedRevenue, currency)}
                       </div>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="text-[10px] uppercase tracking-wider opacity-70">Received</div>
-                      <div className="tabular-nums font-bold text-white">
+                      <div className="font-mono tabular-nums font-bold text-white truncate">
                         {formatPKR(b.paymentsReceived, currency)}
                       </div>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="text-[10px] uppercase tracking-wider opacity-70">Orders</div>
-                      <div className="tabular-nums font-bold text-white">{b.ordersCount}</div>
+                      <div className="font-mono tabular-nums font-bold text-white">{b.ordersCount}</div>
                     </div>
                   </div>
                 </div>
@@ -326,7 +327,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
           </div>
 
-          <div className="space-y-2 pt-2 border-t border-white/15">
+          <div className="space-y-2 pt-3 border-t border-white/15">
             <AppleBubbleButton
               type="button"
               onClick={() => onQuickAction('new-quotation')}

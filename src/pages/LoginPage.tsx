@@ -20,9 +20,10 @@ const BRAND_LOGO_SRC = '/assets/aistudio/taiho-logo-120x120_f074dc3c.jpg';
 
 interface LoginPageProps {
   onLoginSuccess: (user: AuthUser) => void;
+  sessionNotice?: string | null;
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, sessionNotice }) => {
   const { theme, toggleTheme } = useTheme();
   const [mode, setMode] = useState<'login' | 'claim-admin'>('login');
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
@@ -209,6 +210,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               >
                 <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 <span className="font-medium leading-snug">{errorMessage}</span>
+              </div>
+            )}
+
+            {!errorMessage && sessionNotice && (
+              <div
+                role="status"
+                className="mb-3 rounded-[12px] border border-[#17807D]/30 dark:border-[#D4F56B]/30 bg-[#17807D]/10 dark:bg-[#D4F56B]/12 px-3 py-2 flex items-start gap-2 text-xs text-[#125A58] dark:text-[#E8F8B0]"
+              >
+                <Info className="w-4 h-4 text-[#17807D] dark:text-[#D4F56B] shrink-0 mt-0.5" />
+                <span className="font-medium leading-snug">{sessionNotice}</span>
               </div>
             )}
 

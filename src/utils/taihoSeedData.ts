@@ -1,5 +1,5 @@
-import { AppSettings, AuthUser, BootstrapData, Branch } from '../types/index.ts';
-import { getLocalPakistanDate, shiftPakistanDate } from './taihoMath.ts';
+import type { AppSettings, AuthUser, BootstrapData, Branch } from '../types/index.js';
+import { getLocalPakistanDate, shiftPakistanDate } from './taihoMath.js';
 
 export const DEMO_STATIC_CREDENTIALS = {
   email: 'demo@taihotrader.com',

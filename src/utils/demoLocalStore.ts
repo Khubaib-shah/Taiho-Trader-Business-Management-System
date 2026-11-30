@@ -46,8 +46,25 @@ import {
 } from './taihoMath.ts';
 import { canAccessBranch, hasPermission } from './rbac.ts';
 
-const DEMO_SESSION_KEY = 'taiho_demo_session_v1';
-const DEMO_DATA_KEY = 'taiho_demo_data_v1';
+export const DEMO_SESSION_KEY = 'taiho_demo_session_v1';
+export const DEMO_DATA_KEY = 'taiho_demo_data_v1';
+export const DEMO_SESSION_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+export interface StoredDemoSession {
+  user: AuthUser;
+  startedAt: number;
+  expiresAt: number;
+}
+
+export interface StoredDemoData {
+  data: BootstrapData;
+  savedAt: number;
+  expiresAt: number;
+}
+
+export function isStorageEntryExpired(expiresAt: unknown, nowMs: number = Date.now()): boolean {
+  return typeof expiresAt !== 'number' || !Number.isFinite(expiresAt) || nowMs >= expiresAt;
+}
 
 interface StorageLike {
   getItem(key: string): string | null;
@@ -84,70 +101,164 @@ function nextId(items: Array<{ id: number }>): number {
 class TaihoDemoLocalStore {
   private cache: BootstrapData | null = null;
   private activeUserCache: AuthUser | null = null;
+  private sessionExpiresAt: number | null = null;
 
-  isSessionActive(): boolean {
-    return Boolean(getStorage().getItem(DEMO_SESSION_KEY));
+  private purgeStorage(): void {
+    this.cache = null;
+    this.activeUserCache = null;
+    this.sessionExpiresAt = null;
+    const storage = getStorage();
+    storage.removeItem(DEMO_SESSION_KEY);
+    storage.removeItem(DEMO_DATA_KEY);
   }
 
-  getSessionUser(): { authenticated: boolean; user: AuthUser | null } {
-    if (!this.isSessionActive()) {
-      return { authenticated: false, user: null };
-    }
-    const raw = getStorage().getItem(DEMO_SESSION_KEY);
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw) as AuthUser;
-        this.activeUserCache = parsed;
-        return { authenticated: true, user: parsed };
-      } catch {
-        // fall through
+  private readValidSession(nowMs: number = Date.now()): StoredDemoSession | null {
+    const storage = getStorage();
+    const raw = storage.getItem(DEMO_SESSION_KEY);
+    if (!raw) {
+      // Also clean up any orphaned or expired data key if session does not exist
+      if (storage.getItem(DEMO_DATA_KEY)) {
+        this.purgeStorage();
+      } else {
+        this.cache = null;
+        this.activeUserCache = null;
+        this.sessionExpiresAt = null;
       }
+      return null;
     }
-    const data = this.load();
-    const adminUser = data.users[0];
-    this.activeUserCache = adminUser;
-    return { authenticated: true, user: adminUser };
+
+    try {
+      const parsed = JSON.parse(raw) as Partial<StoredDemoSession>;
+      if (!parsed || !parsed.user || isStorageEntryExpired(parsed.expiresAt, nowMs)) {
+        this.purgeStorage();
+        return null;
+      }
+      const valid: StoredDemoSession = {
+        user: parsed.user,
+        startedAt: typeof parsed.startedAt === 'number' ? parsed.startedAt : nowMs,
+        expiresAt: parsed.expiresAt as number,
+      };
+      this.activeUserCache = valid.user;
+      this.sessionExpiresAt = valid.expiresAt;
+      return valid;
+    } catch {
+      this.purgeStorage();
+      return null;
+    }
   }
 
-  activateSession(opts?: { resetToFresh?: boolean; userId?: number }): { user: AuthUser; token: string } {
-    if (opts?.resetToFresh || !getStorage().getItem(DEMO_DATA_KEY)) {
-      const fresh = buildDemoBootstrapData();
-      this.save(fresh);
+  isSessionActive(nowMs: number = Date.now()): boolean {
+    return Boolean(this.readValidSession(nowMs));
+  }
+
+  getSessionExpiry(nowMs: number = Date.now()): number | null {
+    return this.readValidSession(nowMs)?.expiresAt ?? null;
+  }
+
+  getSessionRemainingMs(nowMs: number = Date.now()): number {
+    const session = this.readValidSession(nowMs);
+    if (!session) return 0;
+    return Math.max(0, session.expiresAt - nowMs);
+  }
+
+  enforceExpiry(nowMs: number = Date.now()): boolean {
+    const storage = getStorage();
+    const hadSessionOrData = Boolean(
+      storage.getItem(DEMO_SESSION_KEY) || storage.getItem(DEMO_DATA_KEY)
+    );
+    const valid = this.readValidSession(nowMs);
+    return hadSessionOrData && !valid;
+  }
+
+  getSessionUser(nowMs: number = Date.now()): {
+    authenticated: boolean;
+    user: AuthUser | null;
+    expired?: boolean;
+  } {
+    const hadRawSession = Boolean(getStorage().getItem(DEMO_SESSION_KEY));
+    const session = this.readValidSession(nowMs);
+    if (!session) {
+      return { authenticated: false, user: null, expired: hadRawSession };
     }
-    const data = this.load();
+    return { authenticated: true, user: session.user, expired: false };
+  }
+
+  activateSession(opts?: {
+    resetToFresh?: boolean;
+    userId?: number;
+    nowMs?: number;
+  }): { user: AuthUser; token: string; expiresAt: number } {
+    const now = opts?.nowMs ?? Date.now();
+    const expiresAt = now + DEMO_SESSION_TTL_MS;
+
+    // Clear stale/expired storage before initializing the new 1-hour session
+    if (opts?.resetToFresh) {
+      this.purgeStorage();
+    } else {
+      this.enforceExpiry(now);
+    }
+
+    this.sessionExpiresAt = expiresAt;
+
+    if (opts?.resetToFresh || !this.readValidData(now)) {
+      const fresh = buildDemoBootstrapData();
+      this.save(fresh, now);
+    }
+
+    const data = this.load(now);
     const user =
       (opts?.userId ? data.users.find((u) => u.id === opts.userId) : data.users[0]) || data.users[0];
     const sessionUser: AuthUser = { ...user, workspace: 'demo' };
     this.activeUserCache = sessionUser;
-    getStorage().setItem(DEMO_SESSION_KEY, JSON.stringify(sessionUser));
-    return { user: sessionUser, token: 'demo-local-token' };
+
+    const sessionEnvelope: StoredDemoSession = {
+      user: sessionUser,
+      startedAt: now,
+      expiresAt,
+    };
+    getStorage().setItem(DEMO_SESSION_KEY, JSON.stringify(sessionEnvelope));
+    return { user: sessionUser, token: 'demo-local-token', expiresAt };
   }
 
-  switchDemoRole(userId: number): AuthUser {
-    const data = this.load();
+  switchDemoRole(userId: number, nowMs: number = Date.now()): AuthUser {
+    const session = this.readValidSession(nowMs);
+    if (!session) {
+      throw new Error('Your 1-hour session has expired. Please sign in again.');
+    }
+    const data = this.load(nowMs);
     const found = data.users.find((u) => u.id === userId);
     if (!found) throw new Error('User not found');
     const sessionUser: AuthUser = { ...found, workspace: 'demo' };
     this.activeUserCache = sessionUser;
-    getStorage().setItem(DEMO_SESSION_KEY, JSON.stringify(sessionUser));
+
+    // Preserve the original 1-hour session expiry deadline
+    const updatedSession: StoredDemoSession = {
+      user: sessionUser,
+      startedAt: session.startedAt,
+      expiresAt: session.expiresAt,
+    };
+    getStorage().setItem(DEMO_SESSION_KEY, JSON.stringify(updatedSession));
     return sessionUser;
   }
 
   clearSession(): void {
-    this.activeUserCache = null;
-    getStorage().removeItem(DEMO_SESSION_KEY);
+    this.purgeStorage();
   }
 
-  resetDemo(): BootstrapData {
+  resetDemo(nowMs: number = Date.now()): BootstrapData {
+    const session = this.readValidSession(nowMs);
+    if (session) {
+      this.sessionExpiresAt = session.expiresAt;
+    }
     const fresh = buildDemoBootstrapData();
-    this.save(fresh);
+    this.save(fresh, nowMs);
     return this.getBootstrap();
   }
 
   private getCurrentActor(): AuthUser {
+    const session = this.readValidSession();
+    if (session) return session.user;
     if (this.activeUserCache) return this.activeUserCache;
-    const { user } = this.getSessionUser();
-    if (user) return user;
     return this.load().users[0];
   }
 
@@ -165,25 +276,55 @@ class TaihoDemoLocalStore {
     }
   }
 
-  private load(): BootstrapData {
-    if (this.cache) return this.cache;
-    const raw = getStorage().getItem(DEMO_DATA_KEY);
-    if (raw) {
-      try {
-        this.cache = JSON.parse(raw) as BootstrapData;
-        return this.cache;
-      } catch {
-        // re-seed
+  private readValidData(nowMs: number = Date.now()): BootstrapData | null {
+    const storage = getStorage();
+    const raw = storage.getItem(DEMO_DATA_KEY);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as Partial<StoredDemoData>;
+      if (!parsed || !parsed.data || isStorageEntryExpired(parsed.expiresAt, nowMs)) {
+        storage.removeItem(DEMO_DATA_KEY);
+        this.cache = null;
+        return null;
       }
+      this.cache = parsed.data;
+      return parsed.data;
+    } catch {
+      storage.removeItem(DEMO_DATA_KEY);
+      this.cache = null;
+      return null;
     }
+  }
+
+  private load(nowMs: number = Date.now()): BootstrapData {
+    if (
+      this.cache &&
+      this.sessionExpiresAt !== null &&
+      !isStorageEntryExpired(this.sessionExpiresAt, nowMs)
+    ) {
+      return this.cache;
+    }
+    const valid = this.readValidData(nowMs);
+    if (valid) return valid;
+
     const fresh = buildDemoBootstrapData();
-    this.save(fresh);
+    this.save(fresh, nowMs);
     return fresh;
   }
 
-  private save(data: BootstrapData): void {
+  private save(data: BootstrapData, nowMs: number = Date.now()): void {
+    const expiresAt =
+      this.sessionExpiresAt !== null && !isStorageEntryExpired(this.sessionExpiresAt, nowMs)
+        ? this.sessionExpiresAt
+        : nowMs + DEMO_SESSION_TTL_MS;
+    this.sessionExpiresAt = expiresAt;
     this.cache = data;
-    getStorage().setItem(DEMO_DATA_KEY, JSON.stringify(data));
+    const envelope: StoredDemoData = {
+      data,
+      savedAt: nowMs,
+      expiresAt,
+    };
+    getStorage().setItem(DEMO_DATA_KEY, JSON.stringify(envelope));
   }
 
   private appendAudit(

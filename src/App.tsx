@@ -10,6 +10,7 @@ import { api, setUnauthorizedHandler } from './services/api.ts';
 import { AuthUser, RoleKey } from './types/index.ts';
 import { PrintableDocument } from './utils/documentPdf.ts';
 import { hasAnyPermission, ROLE_LABELS } from './utils/rbac.ts';
+import { DEMO_SESSION_KEY, demoLocalStore } from './utils/demoLocalStore.ts';
 
 import { LoginPage } from './pages/LoginPage.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
@@ -42,17 +43,27 @@ function AppContent() {
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [currentTab, setCurrentTab] = useState<NavItemKey>('dashboard');
   const [previewDoc, setPreviewDoc] = useState<PrintableDocument | null>(null);
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [quickQuoteSignal, setQuickQuoteSignal] = useState(0);
   const [quickServiceSignal, setQuickServiceSignal] = useState(0);
   const [quickExpenseSignal, setQuickExpenseSignal] = useState(0);
 
-  const handleForcedLogout = useCallback(() => {
-    setCurrentUser(null);
-    setAuthStatus('unauthenticated');
-    setWorkspace('real');
-    resetStore();
-    setCurrentTab('dashboard');
-  }, [resetStore, setWorkspace]);
+  const handleForcedLogout = useCallback(
+    (reason?: 'expired' | 'unauthorized') => {
+      demoLocalStore.clearSession();
+      setCurrentUser(null);
+      setAuthStatus('unauthenticated');
+      setWorkspace('real');
+      resetStore();
+      setCurrentTab('dashboard');
+      if (reason === 'expired') {
+        setSessionNotice(
+          'Your 1-hour session expired and temporary local data was cleared. Sign in again to load fresh data.'
+        );
+      }
+    },
+    [resetStore, setWorkspace]
+  );
 
   useEffect(() => {
     setUnauthorizedHandler(handleForcedLogout);
@@ -66,10 +77,16 @@ function AppContent() {
       .then((res) => {
         if (!active) return;
         if (res.authenticated && res.user) {
+          setSessionNotice(null);
           setCurrentUser(res.user);
           setWorkspace(res.user.workspace === 'demo' ? 'demo' : 'real');
           setAuthStatus('authenticated');
         } else {
+          if (res.expired) {
+            setSessionNotice(
+              'Your 1-hour session expired and temporary local data was cleared. Sign in again to load fresh data.'
+            );
+          }
           setCurrentUser(null);
           setAuthStatus('unauthenticated');
         }
@@ -83,6 +100,46 @@ function AppContent() {
       active = false;
     };
   }, [setWorkspace]);
+
+  // Automatic 1-hour localStorage session expiry watcher (timer + visibility/focus + cross-tab sync)
+  useEffect(() => {
+    if (authStatus !== 'authenticated' || currentUser?.workspace !== 'demo') return;
+
+    const checkExpiry = () => {
+      if (!demoLocalStore.isSessionActive()) {
+        handleForcedLogout('expired');
+      }
+    };
+
+    const remainingMs = demoLocalStore.getSessionRemainingMs();
+    if (remainingMs <= 0) {
+      handleForcedLogout('expired');
+      return;
+    }
+
+    const exactTimer = window.setTimeout(checkExpiry, remainingMs + 50);
+    const heartbeat = window.setInterval(checkExpiry, 15_000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') checkExpiry();
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === DEMO_SESSION_KEY || e.key === null) {
+        checkExpiry();
+      }
+    };
+
+    window.addEventListener('focus', checkExpiry);
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      window.clearTimeout(exactTimer);
+      window.clearInterval(heartbeat);
+      window.removeEventListener('focus', checkExpiry);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [authStatus, currentUser, handleForcedLogout]);
 
   useEffect(() => {
     if (authStatus === 'authenticated') {
@@ -103,6 +160,7 @@ function AppContent() {
   }, [currentUser, selectedBranchId, setSelectedBranchId]);
 
   const handleLoginSuccess = (user: AuthUser) => {
+    setSessionNotice(null);
     setWorkspace(user.workspace === 'demo' ? 'demo' : 'real');
     resetStore();
     setCurrentUser(user);
@@ -116,6 +174,7 @@ function AppContent() {
     } catch {
       // ignore
     }
+    setSessionNotice(null);
     setCurrentUser(null);
     setAuthStatus('unauthenticated');
     setWorkspace('real');
@@ -196,7 +255,7 @@ function AppContent() {
   if (authStatus !== 'authenticated' || !currentUser) {
     return (
       <>
-        <LoginPage onLoginSuccess={handleLoginSuccess} />
+        <LoginPage onLoginSuccess={handleLoginSuccess} sessionNotice={sessionNotice} />
         <OfflineIndicator />
       </>
     );
