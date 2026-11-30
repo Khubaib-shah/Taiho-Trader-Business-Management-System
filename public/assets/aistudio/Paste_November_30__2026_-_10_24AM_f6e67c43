@@ -1,0 +1,506 @@
+# DESIGN.md — Complete UI/UX Design System & Interaction Specification
+
+> **Usage Instruction for Developers / AI Agents**  
+> Treat this document as the **single source of truth** for visual design, layout architecture, responsiveness, typography, color tokens, motion physics, and component behavior. Follow every token, radius, spacing rule, responsive breakpoint, and spring curve verbatim so the application delivers the exact tactile, calm, high-contrast operational feel described below.
+
+---
+
+## 1. Tech Stack & Required Packages
+
+- **Styling**: Tailwind CSS v4 (`@import "tailwindcss";` with class-based dark mode `@custom-variant dark (&:where(.dark, .dark *));`)
+- **Animations**: `motion` (`motion/react` — springs, `AnimatePresence`, shared `layoutId` pills)
+- **Numeric Odometer Transitions**: `@number-flow/react`
+- **Icons**: `lucide-react` (consistent `strokeWidth` default, `w-3.5 h-3.5` to `w-5 h-5`)
+- **Fonts** (`index.html`):
+  ```html
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  ```
+
+---
+
+## 2. Design Philosophy & Visual Identity
+
+1. **Soft-Canvas Precision**: Avoid stark white full-page backgrounds or pitch-black `#000000` dark modes. Cards float over a calm cool-gray canvas (`#F2F4F4` light / `#0F1113` dark) with hairline 1px borders and ultra-soft diffused shadows.
+2. **Signature Accent Discipline**:
+   - **Electric Lime (`#D4F56B`)** is reserved strictly for primary CTAs, active navigation/tab pills, active pagination, and selected dropdown options. It is **ALWAYS** paired with deep charcoal ink (`#14161A`)—never white text.
+   - **Deep Brand Teal (`#17807D` / `#146B69` dark)** is reserved for the brand mark, high-impact hero/showcase panels (e.g., Login showcase, Quick Desk Actions card), and subtle links.
+3. **Pastel KPI Hierarchy**: Top-level KPI `StatCard`s use four soft pastel surfaces (Lavender, Sky, Mint, Butter) with **invariant charcoal `#14161A` typography in BOTH light and dark mode** for effortless scannability without harsh neon glow.
+4. **Tactile Apple-Like Motion**: Every interactive button responds to pointer press with snappy spring compression (`scale: 0.92–0.94`), primary CTAs emit a soft radial click ripple, KPI numbers roll smoothly like a mechanical odometer, and active tabs glide via shared `layoutId` springs.
+5. **Zero Layout Reflow**: Hover-to-expand sidebars overlay content cleanly (`position: fixed`), and inline confirmation buttons (e.g., Delete → Confirm) expand inside fixed-width slots so sibling elements never jump.
+
+---
+
+## 3. Complete Color Token System
+
+### 3.1 Core Surface, Border & Ink Tokens
+
+| Semantic Token | CSS Variable | Light Value | Dark Value | Usage |
+| :--- | :--- | :--- | :--- | :--- |
+| **App Canvas** | `--bg-canvas` | `#F2F4F4` | `#0F1113` | Root viewport background & top canopy fade |
+| **Card / Nav Surface** | `--bg-surface` | `#FFFFFF` | `#181B1F` | Cards, top bar, sidebar rail, modals, dropdowns |
+| **Subtle Surface** | `--bg-surface-subtle` | `#F3F5F6` | `#1F2328` | Form inputs, icon button hover fills, token chips |
+| **Recessed Well** | — | `#F8F9FA` | `#20242A` | Table headers, mobile card summary wells, chart readout strip |
+| **Active Neutral Chip** | `--bg-active-chip` | `#EDEEEF` | `#272C33` | Desktop top-nav active pill, neutral tab badge |
+| **Subtle Border** | `--border-subtle` | `#E3E6E8` | `#2A2F35` | Default 1px borders on cards, dividers, inputs |
+| **Strong Border** | `--border-strong` | `#D7DBDF` | `#373E47` | Hover borders on interactive inputs/controls |
+| **Primary Ink** | `--text-primary` | `#14161A` | `#F2F4F5` | Headings, table primary values, active labels |
+| **Secondary Ink** | `--text-secondary` | `#4A515B` | `#A3AAB3` | Form labels, inactive nav items, secondary body |
+| **Muted Ink** | `--text-muted` | `#636B76` | `#8A929C` | Helper text, breadcrumbs, timestamps, table headers |
+| **Electric Lime CTA** | `--accent-lime` | `#D4F56B` | `#D4F56B` | Primary CTA, active rail/tab/pagination pill (text ALWAYS `#14161A`) |
+| **Electric Lime Hover** | `--accent-lime-hover` | `#C9EE55` | `#C9EE55` | Hover state for Electric Lime CTAs |
+| **Brand Teal** | `--brand-teal` | `#17807D` | `#146B69` | Hero showcase panels, Quick Actions card, brand icon container |
+| **Success** | `--status-success` | `#2FB67C` | `#2FB67C` | Success icons, positive states |
+| **Warning** | `--status-warn` | `#F5B544` | `#F5B544` | Warning states |
+| **Danger** | `--status-danger` | `#E11D48` | `#F43F5E` | Destructive buttons, validation errors, delete confirmation |
+
+### 3.2 Pastel KPI Card Tones (Invariant `#14161A` Text in Light & Dark Mode)
+
+| Tone | Background Hex | Tailwind Class | Primary Text | Secondary / Label Text |
+| :--- | :--- | :--- | :--- | :--- |
+| `lavender` | `#C9C3F5` | `bg-[#C9C3F5]` | `text-[#14161A]` | `text-[#14161A]/70` – `/75` |
+| `sky` | `#A9C8FA` | `bg-[#A9C8FA]` | `text-[#14161A]` | `text-[#14161A]/70` – `/75` |
+| `mint` | `#92E2B3` | `bg-[#92E2B3]` | `text-[#14161A]` | `text-[#14161A]/70` – `/75` |
+| `butter` | `#F6E7A1` | `bg-[#F6E7A1]` | `text-[#14161A]` | `text-[#14161A]/70` – `/75` |
+
+### 3.3 Status Badge Semantic Styles (`STATUS_TONE_STYLES`)
+
+| Tone | Exact Tailwind Classes |
+| :--- | :--- |
+| `neutral` | `bg-[#EDEEEF] text-[#4A515B] border-[#E3E6E8] dark:bg-[#272C33] dark:text-[#A3AAB3] dark:border-[#373E47]` |
+| `success` | `bg-[#92E2B3]/35 text-[#0E5A36] border-[#92E2B3] dark:bg-[#2FB67C]/20 dark:text-[#92E2B3] dark:border-[#2FB67C]/40` |
+| `warning` | `bg-[#F6E7A1]/60 text-[#7A5400] border-[#F5B544]/60 dark:bg-[#F5B544]/15 dark:text-[#F6E7A1] dark:border-[#F5B544]/40` |
+| `danger` | `bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800` |
+| `info` | `bg-[#A9C8FA]/40 text-[#19407A] border-[#A9C8FA] dark:bg-[#A9C8FA]/15 dark:text-[#A9C8FA] dark:border-[#A9C8FA]/35` |
+| `teal` | `bg-[#17807D]/12 text-[#126260] border-[#17807D]/30 dark:bg-[#17807D]/25 dark:text-[#7CE0DC] dark:border-[#17807D]/45` |
+
+---
+
+## 4. Typography System
+
+- **Primary Font**: `'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif` with `-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;`.
+- **Optional RTL / Urdu Utility**: `.font-urdu { font-family: 'Noto Nastaliq Urdu', 'Plus Jakarta Sans', serif; line-height: 2.1; }`.
+- **Numeric Precision Rule**: Every KPI metric, currency figure, counter, token, percentage, and badge number MUST use `font-mono tabular-nums` so numbers align vertically and do not jitter during updates.
+- **iOS Anti-Zoom Rule**: On `< 768px`, force `font-size: 16px !important` on all `input`, `select`, and `textarea` elements (except checkboxes/radios/range) so mobile Safari never auto-zooms on focus.
+
+### Type Scale Reference
+
+| Role | Tailwind Classes |
+| :--- | :--- |
+| **Auth Hero Headline** | `text-[38px] font-extrabold leading-[1.08] tracking-[-0.025em] text-balance` |
+| **Page Title (`h1`)** | `text-[22px] sm:text-[28px] leading-[28px] sm:leading-[34px] font-extrabold tracking-[-0.02em]` |
+| **KPI Hero Number** | `text-[24px] sm:text-[26px] font-black tracking-tight leading-none font-mono tabular-nums` |
+| **Modal Title** | `text-base font-extrabold` |
+| **Featured Card Headline** | `text-lg font-extrabold leading-tight` |
+| **Card / Section Title** | `text-sm sm:text-base font-bold` (or `text-sm font-bold`) |
+| **Standard Body / Table / Input / Button** | `text-xs` (`12px`, inputs `font-medium`, buttons `font-bold` / `font-extrabold`) |
+| **Uppercase Micro Label / Form Label / Table TH / Breadcrumb** | `text-[11px] font-bold` or `font-extrabold uppercase tracking-[0.06em]` |
+| **Badge / Tiny Caption / Mobile Well Label** | `text-[10px] font-bold uppercase tracking-wider` |
+
+---
+
+## 5. Spacing, Grid, Border Radius & Elevation
+
+### 5.1 Border Radius Hierarchy
+
+| Element | Radius Class |
+| :--- | :--- |
+| **Auth Split Card Outer Shell** | `rounded-[28px] sm:rounded-[34px]` |
+| **Mobile Bottom Sheet Top Corners** | `rounded-t-[24px]` |
+| **Desktop Modal Dialog** | `rounded-[22px]` |
+| **Standard Cards, StatCards, Tables, Floating Rail, Theme Toggle** | `rounded-[20px]` |
+| **Brand Logo Tile (52×52), Dropdown Popovers** | `rounded-[18px]` |
+| **Recessed Sub-Cards, Portal Select Menu, Toasts** | `rounded-[16px]` |
+| **Inputs, Select Trigger, Rail Nav Items, Chart Readout Strip, Demo Role Tiles** | `rounded-[14px]` |
+| **Dropdown Menu Option Row** | `rounded-[11px]` |
+| **Buttons, Top Nav Pill, Mobile Bottom Dock, Segmented Tabs, Badges, Pagination** | `rounded-full` |
+
+### 5.2 Elevation & Shadow System
+
+| Surface | Shadow Class |
+| :--- | :--- |
+| **Floating Cards / Top Bar / Collapsed Rail** | `shadow-[0_1px_2px_rgba(20,22,26,0.04),0_6px_18px_rgba(20,22,26,0.05)]` |
+| **Charts / Data Tables** | `shadow-[0_1px_2px_rgba(20,22,26,0.04),0_8px_24px_rgba(20,22,26,0.05)]` |
+| **Deep Teal Hero Card** | `shadow-[0_8px_24px_rgba(23,128,125,0.22)]` |
+| **Expanded Hover Sidebar Rail** | `shadow-[0_14px_38px_rgba(20,22,26,0.14)] dark:shadow-[0_14px_40px_rgba(0,0,0,0.52)]` |
+| **Dropdowns & Portal Selects** | `shadow-[0_14px_38px_rgba(20,22,26,0.18)] dark:shadow-[0_14px_38px_rgba(0,0,0,0.55)]` |
+| **Mobile Floating Bottom Dock** | `shadow-[0_10px_28px_rgba(20,22,26,0.16)]` |
+| **Modals / Dialogs** | `shadow-[0_12px_40px_rgba(20,22,26,0.22)]` |
+| **Auth Split Card** | `shadow-[0_12px_40px_rgba(20,22,26,0.07)]` |
+
+### 5.3 Standard Page Rhythm & Grids
+
+- **Vertical Page Stack**: `space-y-5` (`20px` between major sections)
+- **4-Column KPI Row**: `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4`
+- **Primary Bento Row (Chart + Action Card)**: `grid grid-cols-1 lg:grid-cols-12 gap-5` → Primary `lg:col-span-8 xl:col-span-9`, Featured Teal Card `lg:col-span-4 xl:col-span-3`
+- **Secondary Row**: `grid grid-cols-1 lg:grid-cols-12 gap-5` → `lg:col-span-5` + `lg:col-span-7`
+- **Card Padding**: `p-5` (`20px`) on standard cards, `p-4` (`16px`) on recessed inner cards and mobile table cards.
+
+---
+
+## 6. Responsive Application Shell (`AppShell`)
+
+> **Critical Rule**: Never use `overflow-x: hidden` on `html`/`body` (breaks `position: sticky`). Always use `overflow-x: clip`.
+
+### 6.1 Desktop Layout (`xl+` / `≥ 1280px`)
+
+1. **Top Gradient Canopy Mask** (prevents scrolled cards from visually colliding behind the floating header):
+   - `hidden xl:block fixed top-0 inset-x-0 h-[92px] bg-gradient-to-b from-[#F2F4F4] via-[#F2F4F4]/92 to-transparent dark:from-[#0F1113] dark:via-[#0F1113]/92 dark:to-transparent pointer-events-none z-30`
+2. **Floating Top Header** (`hidden xl:flex fixed top-5 inset-x-0 z-40 px-5 items-center justify-between gap-3 pointer-events-none`):
+   - **Left Group** (`flex items-center gap-3 pointer-events-auto`):
+     - **Brand Logo Tile**: `w-[52px] h-[52px] rounded-[18px] bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35]` with inner `w-9 h-9 rounded-[11px]` icon container.
+     - **Primary Nav Pill**: `h-12 px-1.5 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] flex items-center gap-0.5`. Each item is `relative px-3.5 h-9 rounded-full text-xs font-bold`. The active item renders a shared-element sliding chip:
+       ```tsx
+       <motion.span
+         layoutId="desktopNavPill"
+         className="absolute inset-0 rounded-full bg-[#EDEEEF] dark:bg-[#272C33]"
+         transition={{ type: 'spring', stiffness: 460, damping: 30 }}
+       />
+       ```
+   - **Right Utility Group** (`flex items-center gap-2 pointer-events-auto`):
+     - Secondary utility pills (`h-10 px-3.5 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] text-xs font-bold`).
+     - Primary Action CTA (`AppleBubbleButton`, `h-10 px-4 rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] text-xs font-extrabold`).
+     - User Avatar Trigger (`h-10 pl-1.5 pr-3 rounded-full` with `w-7 h-7 rounded-full bg-[#17807D] text-white text-[11px] font-extrabold` initials badge) opening a `w-64 rounded-[18px]` popover menu.
+3. **Floating Hover-to-Expand Left Sidebar Rail** (`hidden xl:flex fixed top-24 left-5`):
+   - **Dimensions**: Collapsed `width: 52px` → Expanded `width: 216px` via `motion.aside` animated with `APPLE_BUBBLE_SPRING`.
+   - **Zero Reflow Overlay**: Stays `fixed` and elevates `z-30 → z-50` + stronger shadow when expanded so main content never shifts.
+   - **Triggers**: Expands on `onMouseEnter` / `onFocusCapture` and collapses cleanly on `onMouseLeave` / `onBlurCapture` (checking `!currentTarget.contains(relatedTarget)`).
+   - **Styling**: `rounded-[20px] bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] p-1.5 gap-1.5 flex-col items-stretch overflow-hidden max-h-[calc(100vh-176px)]`.
+   - **Item Row**: `w-full h-10 rounded-[14px] flex items-center overflow-hidden`. Left icon stays pinned inside a fixed `w-10 h-10 shrink-0 flex items-center justify-center` slot so icons never jitter when expanding. Label animates with `AnimatePresence initial={false}`: `initial={{ opacity: 0, x: -6 }}` → `animate={{ opacity: 1, x: 0 }}` (`duration: 0.16`, `ease: APPLE_EASE_OUT`). Active state: `bg-[#D4F56B] text-[#14161A]`.
+4. **Floating Bottom-Left Theme Toggle** (`hidden xl:block fixed bottom-5 left-5`):
+   - `h-[52px] rounded-[20px] p-1.5 bg-white dark:bg-[#181B1F] border` — synchronizes its width (`52px → 216px`) whenever either the left sidebar OR the toggle itself is hovered/focused, keeping the left edge visually cohesive.
+5. **Desktop Main Content Area**:
+   - `pt-[90px] pb-12 pl-[92px] pr-6 max-w-[1600px] mx-auto w-full`
+
+### 6.2 Mobile & Tablet Layout (`< xl` / `< 1280px`)
+
+1. **Compact Mobile Top Header** (`xl:hidden flex items-center justify-between gap-2 px-4 pt-3 pb-2`):
+   - Left: `w-11 h-11 rounded-[15px]` logo tile + truncated title (`text-base font-extrabold`) & subtitle (`text-[11px]`).
+   - Right: `w-10 h-10 rounded-full` theme toggle + `w-11 h-11 rounded-full` menu drawer trigger (`Menu` icon).
+2. **Slide-Over Navigation Drawer**:
+   - Backdrop: `fixed inset-0 bg-black/50 backdrop-blur-[2px]` (`opacity: 0 → 1`, `0.2s`).
+   - Panel: `fixed inset-y-0 left-0 w-[85%] max-w-[320px] bg-white dark:bg-[#181B1F] border-r p-4 flex flex-col justify-between overflow-y-auto`, spring `{ type: 'spring', stiffness: 360, damping: 34 }` (`x: '-100%' → 0`).
+   - Active drawer item: `bg-[#D4F56B] text-[#14161A] font-extrabold rounded-[14px] px-3 py-2.5`.
+3. **Floating Bottom Pill Dock** (`xl:hidden fixed bottom-3.5 inset-x-0 z-40 px-4 pointer-events-none`):
+   - Centered floating pill: `pointer-events-auto mx-auto w-[min(92%,380px)] h-16 px-2.5 rounded-full bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] shadow-[0_10px_28px_rgba(20,22,26,0.16)] flex items-center justify-between`.
+   - 5 evenly spaced `48×48` (`w-12 h-12 rounded-full`) circular buttons: 4 core routes (`bg-[#EDEEEF] dark:bg-[#272C33]` when active) + 1 centered Electric Lime primary FAB (`bg-[#D4F56B] text-[#14161A] shadow-[0_4px_14px_rgba(212,245,107,0.45)]`).
+4. **Contextual Sub-Tab Bar (Inside Main Content)**:
+   - On `sm+`: Horizontal pill container (`rounded-full bg-white dark:bg-[#181B1F] border p-1`) with animated `layoutId="contextualSubTabPill"` (`bg-[#D4F56B] text-[#14161A]`).
+   - On `< sm`: Automatically collapses into a full-width `<Select>` dropdown whenever there are `> 3` tabs so pills never awkwardly wrap or clip on small phones.
+5. **Mobile Main Content Padding**:
+   - `pt-3 sm:pt-5 pb-28 px-4 sm:px-6` (`pb-28` clears the floating bottom dock comfortably).
+
+---
+
+## 7. Motion & Micro-Interaction Specification
+
+### 7.1 Shared Physics Constants (`constants/motion.ts`)
+
+```ts
+export const APPLE_BUBBLE_SPRING = {
+  type: 'spring' as const,
+  stiffness: 460,
+  damping: 24,
+  mass: 0.72,
+};
+
+export const APPLE_TAP_SPRING = {
+  type: 'spring' as const,
+  stiffness: 480,
+  damping: 20,
+  mass: 0.68,
+};
+
+export const APPLE_EASE_OUT = [0.22, 1, 0.36, 1] as const;
+```
+
+### 7.2 Global CSS Tactile Button Press
+
+Every standard `<button>` (and `[role="button"]`) automatically receives a crisp springy press animation without needing Framer Motion wrappers:
+- **Release curve**: `transition: scale 260ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;`
+- **Active press**: `:active { scale: 0.94; transition-duration: 85ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }`
+- **Opt-out**: Motion-controlled buttons add `data-motion-button="true"` so CSS `scale` never conflicts with Framer Motion transforms.
+- **Reduced Motion**: Inside `@media (prefers-reduced-motion: reduce)`, all button scaling is disabled (`scale: 1 !important`).
+
+### 7.3 `AppleBubbleButton` (Primary CTA Component)
+
+- Wraps `motion.button` with `data-motion-button="true"`, `relative overflow-hidden inline-flex items-center justify-center gap-1.5 select-none`.
+- **Hover**: `scale: 1.02` (`APPLE_BUBBLE_SPRING`).
+- **Tap**: `scale: 0.92` (`APPLE_TAP_SPRING`).
+- **Click Ripple**: Spawns a radial white highlight (`bg-white/35 dark:bg-white/25`) that expands `scale: 0.6 → 1.45` and fades `opacity: 0.36 → 0` over `0.34s` (`APPLE_EASE_OUT`).
+
+### 7.4 `AnimatedNumber` (Odometer Rolling KPI Counters)
+
+- Powered by `@number-flow/react` (`NumberFlow`).
+- **Timings**:
+  - `transformTiming={{ duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }}`
+  - `spinTiming={{ duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }}`
+  - `opacityTiming={{ duration: 280, easing: 'ease-out' }}`
+- Tracks previous numeric value in a `useRef` to set directional `trend` (`1` when increasing, `-1` when decreasing, `0` on initial mount).
+- Always enables `respectMotionPreference` and `willChange`.
+- Supports string prefixes/suffixes (e.g., `"PKR "` or `"%"`) separated from the animated digits so only the numeric part rolls cleanly.
+
+### 7.5 Shared-Element Sliding Pills (`layoutId`)
+
+| Location | `layoutId` | Pill Background | Spring |
+| :--- | :--- | :--- | :--- |
+| Desktop Top Nav | `desktopNavPill` | `bg-[#EDEEEF] dark:bg-[#272C33]` | `stiffness: 460, damping: 30` |
+| Contextual Sub-Tabs | `contextualSubTabPill` | `bg-[#D4F56B]` | `stiffness: 460, damping: 30` |
+| Bar Chart Range Switcher | `chartRangePill` | `bg-[#EDEEEF] dark:bg-[#D4F56B]` | `stiffness: 460, damping: 28` |
+| DataTable Pagination | `paginationActivePill` | `bg-[#D4F56B]` | `stiffness: 460, damping: 28` |
+
+---
+
+## 8. Component Blueprints
+
+### 8.1 `StatCard` (Pastel KPI Tile)
+
+- **Surface**: `rounded-[20px] p-5 border border-black/5 shadow-[0_1px_2px_rgba(20,22,26,0.04),0_6px_18px_rgba(20,22,26,0.05)] flex flex-col justify-between gap-3`
+- **Interactive Hover** (when `onClick` provided): `cursor-pointer hover:-translate-y-0.5 transition-transform duration-150`
+- **Top Row**: Uppercase micro-label (`text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#14161A]/75`) + right-side `w-8 h-8 rounded-full bg-white/60 text-[#14161A] flex items-center justify-center` icon container.
+- **Middle Value**: `text-[24px] sm:text-[26px] font-black tracking-tight leading-none font-mono tabular-nums text-[#14161A]` rendered with `<AnimatedNumber />`.
+- **Bottom Footer**: Subtext (`text-xs font-medium text-[#14161A]/70 truncate`) + optional right pill badge (`px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/75 text-[#14161A] shrink-0`).
+
+### 8.2 `PageHeader` & `SegmentedTabs`
+
+- **`PageHeader`**: `flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5`. Left holds optional uppercase breadcrumb (`text-[11px] font-bold uppercase tracking-[0.06em]`), `h1` title, and `text-xs sm:text-sm` muted subtitle. Right holds wrapping `secondaryActions` + `primaryAction` (`gap-2`).
+- **`SegmentedTabs`**: Pill container `inline-flex items-center gap-1 p-1 rounded-full bg-white dark:bg-[#181B1F] border`. Active tab `bg-[#D4F56B] text-[#14161A]`. Optional count badge inside tab: `px-1.5 rounded-full text-[10px] font-mono font-extrabold`. Auto-switches to `<Select>` on `< sm` when `items.length > 3`.
+
+### 8.3 `FormField`, `INPUT_CLASS` & Auto-Flip Portal `Select`
+
+- **FormField Wrapper**: `space-y-1.5` → uppercase label (`text-[11px] font-bold uppercase tracking-[0.05em] text-[#4A515B] dark:text-[#A3AAB3]`) + control + error (`text-[11px] font-semibold text-rose-600`) or helper (`text-[11px] text-[#636B76]`).
+- **`INPUT_CLASS`** (exact standard input styling):
+  ```text
+  w-full min-h-[42px] px-3.5 py-2 rounded-[14px] border border-[#E3E6E8] dark:border-[#2A2F35] bg-[#F3F5F6]/70 dark:bg-[#1F2328]/80 text-xs font-medium text-[#14161A] dark:text-[#F2F4F5] placeholder:text-[#636B76] dark:placeholder:text-[#8A929C] focus:outline-none focus:ring-2 focus:ring-[#D4F56B] focus:border-[#D4F56B] disabled:opacity-50
+  ```
+- **Portal `Select`**:
+  - Trigger: `min-h-[40px] px-3.5 py-2 rounded-[14px] border bg-[#F3F5F6]/70 dark:bg-[#1F2328]/80 text-xs font-medium`, rotating `ChevronDown` (`rotate-180` when open).
+  - Listbox rendered via `createPortal(..., document.body)` at `z-[120]` so scroll/overflow modals NEVER clip options.
+  - Dynamically measures `getBoundingClientRect()` and flips upward when space below `< 220px`.
+  - Menu panel: `rounded-[16px] p-1.5 bg-white dark:bg-[#181B1F] border shadow-[0_14px_38px_rgba(20,22,26,0.18)]`.
+  - Selected option: `bg-[#D4F56B] text-[#14161A] font-bold rounded-[11px]` with `Check` icon; optional embedded search input (`pl-8 py-1.5 text-xs rounded-lg`).
+
+### 8.4 Hybrid Responsive `DataTable`
+
+- **Outer Card**: `bg-white dark:bg-[#181B1F] border border-[#E3E6E8] dark:border-[#2A2F35] rounded-[20px] shadow-[0_1px_2px_rgba(20,22,26,0.04),0_8px_24px_rgba(20,22,26,0.05)]`
+- **Toolbar**: `p-4 border-b flex flex-col lg:flex-row lg:items-center gap-3 justify-between`
+  - Search input: `h-10 pl-9 pr-3.5 rounded-full bg-[#F3F5F6] dark:bg-[#1F2328] border text-xs`.
+  - Right controls: Custom filters, desktop Column Visibility dropdown (`Columns3` button + checkbox popover `w-56 rounded-[16px]`), and optional `Export CSV` pill button.
+- **Desktop View (`hidden md:block`)**:
+  - `overflow-x-auto` table with recessed header `bg-[#F8F9FA] dark:bg-[#20242A] border-b`.
+  - `<th>`: `px-4 py-3 text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#636B76] whitespace-nowrap` with clickable sort chevrons (`ArrowUp` / `ArrowDown` / `ArrowUpDown`).
+  - `<td>`: `px-4 py-3.5 text-xs text-[#14161A] dark:text-[#F2F4F5] align-middle`.
+  - Rows: `divide-y`, hover `hover:bg-[#F8F9FA] dark:hover:bg-[#1F2328]/70 transition-colors`.
+- **Mobile View (`md:hidden divide-y`)**:
+  - Each row renders as a stacked card (`p-4 space-y-3`):
+    1. Top row: Primary title (`text-sm font-extrabold`) + secondary subtitle (`text-xs text-[#636B76]`) + right-side status badge (`shrink-0`).
+    2. Middle recessed 2-column summary grid: `grid grid-cols-2 gap-x-3 gap-y-2 rounded-[14px] bg-[#F8F9FA] dark:bg-[#20242A] border p-3` showing up to 4 key fields (`text-[10px] font-bold uppercase tracking-wider text-[#636B76]` label + `text-xs font-semibold` value).
+    3. Bottom footer: Row actions + `Details` pill button (`ChevronRight`) that opens a **Full Details Bottom Sheet Modal** displaying every column cleanly without cramped horizontal scrolling.
+- **Pagination Footer**: `px-4 py-3 border-t flex flex-wrap items-center justify-between gap-3 text-xs` with `w-8 h-8 rounded-full` page buttons and shared `layoutId="paginationActivePill"` (`bg-[#D4F56B] text-[#14161A]`).
+
+### 8.5 Responsive `Modal` (Bottom Sheet → Centered Dialog)
+
+- **Backdrop**: `fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4` (`opacity: 0 → 1`, `0.2s`).
+- **Panel**:
+  - Mobile `< sm`: Full-width bottom sheet (`rounded-t-[24px] max-h-[92vh]`), includes centered drag-handle indicator (`w-10 h-1 rounded-full bg-[#D7DBDF] dark:bg-[#373E47]`).
+  - Desktop `sm+`: Centered dialog (`sm:rounded-[22px] sm:max-h-[90vh]`), widths `sm: max-w-md`, `md: max-w-xl`, `lg: max-w-3xl`, `xl: max-w-5xl`.
+  - Entry/exit spring: `initial={{ opacity: 0, y: 24, scale: 0.97 }}` → `animate={{ opacity: 1, y: 0, scale: 1 }}` (`stiffness: 420, damping: 30, mass: 0.8`).
+- **Structure**: Sticky header (`px-5 py-4 border-b`) with `w-9 h-9 rounded-full` close button + scrollable body (`flex-1 overflow-y-auto px-5 py-4`) + optional footer (`px-5 py-3.5 border-t bg-[#F8F9FA] dark:bg-[#14171B] flex flex-wrap items-center justify-end gap-2`).
+- **UX Guards**: Closes on `Escape` key or backdrop click; locks `document.body.style.overflow = 'hidden'` while mounted.
+
+### 8.6 `ConfirmDialog` & Zero-Shift `ConfirmDeleteButton`
+
+- **`ConfirmDialog`**: `size="sm"` `Modal` with a `w-10 h-10 rounded-2xl` warning icon box (`bg-rose-50 text-rose-600` when `danger`, `bg-[#F6E7A1]/60 text-[#7A5400]` otherwise), Cancel pill (`h-10 px-4 rounded-full border`), and `AppleBubbleButton` confirm pill (`bg-rose-600 text-white` or `bg-[#D4F56B] text-[#14161A]`).
+- **Inline Zero-Shift `ConfirmDeleteButton`**:
+  - Outer container has a **strict fixed slot** (`w-[80px] h-[32px] inline-flex items-center justify-end shrink-0`) so expanding never shifts adjacent table/row buttons.
+  - Inner `motion.button` animates `width: 32px → 80px` (`APPLE_BUBBLE_SPRING`), morphing from an icon-only `Trash2` button (`bg-[#F3F5F6] hover:bg-rose-50`) into a solid `bg-rose-600 text-white` `"Confirm"` pill.
+  - Auto-cancels on outside click (`pointerdown`), `Escape`, or a 15-second idle timeout.
+
+### 8.7 `StatusBadge`
+
+- Pill: `inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap` + `STATUS_TONE_STYLES[tone]`.
+- Optional `w-3 h-3 shrink-0` leading Lucide icon (`check`, `clock`, `warn`, `error`, `lock`, `live`, `alert`).
+
+### 8.8 `InteractiveBarChart` (Tap-to-Inspect Paired Bars)
+
+- **Card**: `rounded-[20px] p-5 bg-white dark:bg-[#181B1F] border shadow-[0_1px_2px_rgba(20,22,26,0.04),0_8px_24px_rgba(20,22,26,0.05)]`.
+- **Header**: Title + helper subtitle on left; pill range selector (`7D / 14D / 30D` with `layoutId="chartRangePill"`) + optional Electric Lime `Full Report` `AppleBubbleButton` (`h-8 px-3.5`) on right.
+- **Series Colors**: Primary bar `bg-[#C9C3F5]` (Lavender), Secondary bar `bg-[#92E2B3]` (Mint), empty/zero bar `bg-[#E3E6E8] dark:bg-[#2A2F35]`, top corners `rounded-t-[6px]`, max width `18px`.
+- **Tap-to-Inspect Interaction**: Clicking any bar column highlights its column container (`bg-[#F3F5F6] dark:bg-[#20242A] rounded-xl`) and updates a recessed **Live Bottom Readout Strip** (`rounded-[14px] bg-[#F8F9FA] dark:bg-[#20242A] border px-4 py-3`) showing exact `font-mono tabular-nums` figures—superior to hover-only tooltips on touch devices.
+
+### 8.9 `ToastContainer` (Glassmorphic Floating Toasts)
+
+- **Position**: `fixed bottom-24 xl:bottom-5 right-3 left-3 sm:left-auto sm:right-5 z-50 sm:w-96 flex flex-col gap-2 pointer-events-none` (`bottom-24` clears the mobile floating bottom dock).
+- **Card**: `pointer-events-auto p-3.5 rounded-[16px] border text-xs shadow-lg backdrop-blur-md flex items-start gap-2.5`.
+  - Success: `bg-white/95 dark:bg-[#181B1F]/95 border-[#92E2B3]` + `#2FB67C` icon.
+  - Info: `bg-white/95 dark:bg-[#181B1F]/95 border-[#A9C8FA]` + `#17807D` icon.
+  - Error: `bg-rose-50/95 dark:bg-rose-950/95 border-rose-300 dark:border-rose-700` + `text-rose-600` icon.
+
+### 8.10 Deep Teal Hero / Quick Actions Card (Dashboard Bento)
+
+- `rounded-[20px] p-5 bg-[#17807D] dark:bg-[#146B69] text-white shadow-[0_8px_24px_rgba(23,128,125,0.22)] flex flex-col justify-between space-y-4`.
+- Eyebrow label in Electric Lime (`text-[11px] font-extrabold tracking-[0.08em] uppercase text-[#D4F56B]`).
+- Primary action uses full-width Electric Lime `AppleBubbleButton` (`py-2.5 rounded-full bg-[#D4F56B] text-[#14161A] font-extrabold text-xs uppercase tracking-wider`); secondary actions use translucent white pills (`bg-white/12 hover:bg-white/20 text-white`).
+
+### 8.11 Split-Card Auth Page (`LoginPage`)
+
+- **Viewport Wrapper**: `min-h-screen bg-[#F2F4F4] dark:bg-[#0F1113] flex items-center justify-center p-4 sm:p-6 relative` + fixed top-right `w-10 h-10 rounded-[14px]` theme toggle.
+- **Split Container**: `w-full max-w-[460px] lg:max-w-[1040px] bg-white dark:bg-[#181B1F] border rounded-[28px] sm:rounded-[34px] p-5 sm:p-6 lg:p-7 shadow-[0_12px_40px_rgba(20,22,26,0.07)] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8`.
+- **Left Brand Showcase (`hidden lg:flex lg:col-span-6`)**: Hidden on mobile/tablet so sign-in fits cleanly above the fold. Uses `rounded-[28px] bg-[#17807D] dark:bg-[#146B69] p-9 text-white relative overflow-hidden` with a subtle top-right radial Electric-Lime/Mint glow orb (`blur-2xl`), brand mark, bold `38px` headline, 3 concise checkmark highlights (`text-[#D4F56B]`), and clean bottom footer strip.
+- **Right Sign-In Form (`lg:col-span-6`)**:
+  - Compact mobile brand mark (`flex lg:hidden items-center gap-2.5`).
+  - Inputs: `h-[48px] px-4 rounded-[14px] bg-[#F3F5F6] dark:bg-[#1F2328] border border-transparent focus:border-[#17807D] dark:focus:border-[#D4F56B] focus:bg-white dark:focus:bg-[#181B1F] text-sm`.
+  - Submit CTA: Full-width `h-[48px] rounded-full bg-[#D4F56B] hover:bg-[#C9EE55] text-[#14161A] font-extrabold text-xs uppercase tracking-wider` `AppleBubbleButton`.
+
+---
+
+## 9. Core Global CSS Blueprint (`src/index.css`)
+
+Include these exact rules in your global stylesheet:
+
+```css
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #F2F4F4;
+    --bg-surface: #FFFFFF;
+    --bg-surface-subtle: #F3F5F6;
+    --bg-active-chip: #EDEEEF;
+    --border-subtle: #E3E6E8;
+    --border-strong: #D7DBDF;
+    --text-primary: #14161A;
+    --text-secondary: #4A515B;
+    --text-muted: #636B76;
+    --accent-lime: #D4F56B;
+    --accent-lime-hover: #C9EE55;
+    --brand-teal: #17807D;
+    --kpi-lavender: #C9C3F5;
+    --kpi-sky: #A9C8FA;
+    --kpi-mint: #92E2B3;
+    --kpi-butter: #F6E7A1;
+    --status-success: #2FB67C;
+    --status-warn: #F5B544;
+    --status-danger: #E11D48;
+  }
+
+  .dark {
+    --bg-canvas: #0F1113;
+    --bg-surface: #181B1F;
+    --bg-surface-subtle: #1F2328;
+    --bg-active-chip: #272C33;
+    --border-subtle: #2A2F35;
+    --border-strong: #373E47;
+    --text-primary: #F2F4F5;
+    --text-secondary: #A3AAB3;
+    --text-muted: #8A929C;
+    --brand-teal: #146B69;
+    --status-danger: #F43F5E;
+  }
+
+  html,
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  /* iOS Safari anti-zoom on mobile form controls */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Global Apple-like tactile button press (opt-out with data-motion-button="true") */
+  button:not(:disabled):not([data-motion-button="true"]),
+  [role="button"]:not([aria-disabled="true"]):not([data-motion-button="true"]) {
+    transform-origin: center;
+    transition:
+      scale 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease,
+      opacity 150ms ease;
+  }
+
+  button:not(:disabled):not([data-motion-button="true"]):active,
+  [role="button"]:not([aria-disabled="true"]):not([data-motion-button="true"]):active {
+    scale: 0.94;
+    transition-duration: 85ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button,
+    [role="button"] {
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
+    }
+    button:active,
+    [role="button"]:active {
+      scale: 1 !important;
+    }
+  }
+
+  /* Clean native date/time picker theming */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    color-scheme: light;
+    accent-color: #17807D;
+  }
+  .dark input[type="date"],
+  .dark input[type="time"],
+  .dark input[type="datetime-local"] {
+    color-scheme: dark;
+    accent-color: #D4F56B;
+  }
+
+  /* Accessible focus ring */
+  :focus-visible {
+    outline: 2px solid #D4F56B;
+    outline-offset: 2px;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #14161A !important;
+  }
+}
+```
+
+---
+
+## 10. Quality & Consistency Checklist
+
+Before shipping any screen built with this system, verify:
+- [ ] **Color & Dark Mode**: Both light (`#F2F4F4`) and dark (`#0F1113`) modes look intentional; Pastel `StatCard`s keep `#14161A` ink in dark mode; Electric Lime `#D4F56B` ALWAYS uses `#14161A` text.
+- [ ] **Typography & Numbers**: All monetary values, counters, badges, and table metrics use `font-mono tabular-nums`; KPI totals animate via `@number-flow/react`.
+- [ ] **No Horizontal Overflow**: Zero accidental horizontal page scroll at `375px`, `768px`, `1280px`, and `1440px` (`overflow-x: clip`).
+- [ ] **Mobile Ergonomics**: Modals render as bottom sheets (`< sm`) with drag handle; DataTables switch to cards + Full Details bottom sheet (`< md`); Tabs with `> 3` items collapse into `<Select>` (`< sm`); Toasts sit at `bottom-24` above the mobile floating dock.
+- [ ] **Desktop Floating Shell (`xl+`)**: Top gradient canopy masks scrolling content; left sidebar rail hovers `52px → 216px` without shifting page layout; theme toggle expands in sync.
+- [ ] **Tactile Feedback**: Primary CTAs use `AppleBubbleButton`; destructive inline buttons use zero-shift `ConfirmDeleteButton`; active nav/tabs/pagination glide via Framer Motion `layoutId`.

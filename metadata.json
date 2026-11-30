@@ -1,0 +1,6 @@
+{
+  "name": "Taiho Trader — Business Management System",
+  "description": "Industrial machinery trading, sales, versioned quotations, locked invoicing, procurement, delivery, after-sales service, and multi-branch management for Taiho Trader.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

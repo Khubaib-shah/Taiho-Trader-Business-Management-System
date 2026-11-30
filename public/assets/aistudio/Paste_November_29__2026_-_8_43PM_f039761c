@@ -1,0 +1,1323 @@
+# EXISTING APPLICATION CONVERSION
+## Business Requirements Document (BRD) + AI Implementation Instructions
+
+**Project:** Taiho Trader Business Management System  
+**Project Type:** Existing Application Transformation  
+**Target Business:** Industrial Machinery Trading, Sales & Services  
+**Deployment:** Cloud-Based  
+**Locations:** Faisalabad, Lahore, Karachi  
+**Expected Users:** 1–5  
+**Accounting:** Basic Financial Management  
+**Tax:** Manual Tax Configuration  
+**Inventory:** Optional / Configurable
+
+---
+
+# PART 1: PROJECT CONTEXT & OBJECTIVE
+
+## 1.1 Project Objective
+
+We already have an existing, fully developed Poultry Farm Management System.
+
+We have cloned this application into a separate project folder. We now want to transform this existing application into a Business Management System for Taiho Trader.
+
+This is NOT a new application development project.
+
+The objective is to reuse the existing application's:
+
+- Frontend architecture
+- UI/UX design
+- Layout and page structure
+- Sidebar and navigation
+- Header and top navigation
+- Dashboard layout
+- Design system
+- Reusable components
+- Forms and tables
+- Modal and drawer patterns
+- Settings structure
+- Authentication system
+- User management
+- Role and permission system
+- Existing application conventions
+- Responsive behavior
+- Existing coding patterns
+
+The existing Poultry Farm business logic, terminology, data models, forms and workflows must be analyzed and replaced or adapted according to the new business requirements.
+
+## 1.2 Critical Conversion Rules
+
+1. Do not rebuild the application from scratch.
+2. Do not introduce a new frontend design.
+3. Do not redesign the sidebar or navigation unless a genuine structural requirement makes it necessary.
+4. Do not replace existing reusable components with new components without a technical reason.
+5. Do not change the existing color palette, typography, spacing, border radius, shadows or visual identity.
+6. Do not introduce a new UI framework or design system.
+7. Do not unnecessarily change the existing application architecture.
+8. Do not remove existing working features before understanding their dependencies.
+9. Do not create duplicate functionality if an equivalent reusable implementation already exists.
+10. Do not invent business requirements or features.
+11. Do not use mock data as a substitute for actual backend functionality.
+12. Do not leave Poultry Farm terminology or business-specific logic in the final application.
+
+**Preservation principle:** The existing application should look and feel like the same product, but its business functionality must become suitable for industrial machinery trading and business operations.
+
+---
+
+# PART 2: EXISTING APPLICATION ANALYSIS
+
+Before making changes, inspect the entire existing application.
+
+Understand:
+
+- Project structure
+- Frontend architecture
+- Backend architecture
+- Database schema
+- Existing database relationships
+- Authentication and authorization
+- Existing API endpoints
+- Existing routes
+- Sidebar configuration
+- Dashboard widgets
+- Settings and configuration
+- Form validation
+- Reusable components
+- File upload functionality
+- PDF generation
+- Reporting functionality
+- Existing integrations
+- Existing business logic
+
+Identify every Poultry Farm-specific feature and its dependencies.
+
+Create an internal mapping of:
+
+| Existing functionality | Required action |
+|---|---|
+| Reusable functionality | Preserve |
+| Similar functionality | Adapt |
+| Poultry-specific functionality | Replace |
+| Unnecessary functionality | Remove after dependency verification |
+| Missing required functionality | Implement |
+
+Do not assume the existing application's capabilities based on folder names or UI labels. Inspect actual implementation.
+
+Before implementation, establish which existing features can be reused and which need backend changes.
+
+---
+
+# PART 3: BUSINESS REQUIREMENTS
+
+## 3.1 Business Overview
+
+Taiho Trader operates in industrial machinery trading, equipment supply, spare parts, installation and maintenance services.
+
+The business deals with products such as:
+
+- Screw Air Compressors
+- Refrigerated Air Dryers
+- Air Filters
+- Medical Vacuum Pumps
+- Oxygen Generators
+- Nitrogen Generators
+- Medical Gas Pipeline Systems
+- Industrial Equipment
+- Spare Parts
+- Related Machinery and Accessories
+
+The system must support both product-based sales and service-based operations.
+
+The business operates across three locations:
+
+- Faisalabad
+- Lahore
+- Karachi
+
+All locations must operate through one centralized application.
+
+## 3.2 Business Objectives
+
+The application must provide:
+
+1. Centralized customer management.
+2. Lead and inquiry tracking.
+3. Machinery and product catalog management.
+4. Professional quotation generation.
+5. Quotation revision and version history.
+6. Sales order management.
+7. Customer invoice generation.
+8. Partial and complete payment tracking.
+9. Supplier and purchase management.
+10. Business expense tracking.
+11. Optional inventory management.
+12. Delivery and installation tracking.
+13. Service and maintenance management.
+14. Branch-wise business operations.
+15. Basic financial reporting.
+16. Centralized business dashboard.
+
+---
+
+# PART 4: FUNCTIONAL REQUIREMENTS
+
+## MODULE 1: CRM & CUSTOMER MANAGEMENT
+
+### Customer Management
+
+The system must support:
+
+- Create, edit and view customers.
+- Individual and company customer types.
+- Customer/company name.
+- Contact person.
+- Phone number.
+- WhatsApp number.
+- Email address.
+- NTN and STRN fields where applicable.
+- Billing address.
+- Delivery address.
+- City and location.
+- Customer category.
+- Customer notes.
+- Document attachments.
+- Assigned employee.
+- Customer activity history.
+
+### Customer Financial Information
+
+Display:
+
+- Total sales.
+- Total invoices.
+- Total payments received.
+- Outstanding balance.
+- Previous quotations.
+- Previous orders.
+- Payment history.
+
+### Lead Management
+
+Support:
+
+- New inquiries.
+- Lead source.
+- Requirement details.
+- Assigned employee.
+- Follow-up date.
+- Lead notes.
+- Lead status.
+- Conversion into customer or sales opportunity.
+
+Suggested lead statuses:
+
+- New
+- Contacted
+- Requirement Discussed
+- Quotation Sent
+- Negotiation
+- Won
+- Lost
+
+Do not duplicate customer records when converting an existing lead.
+
+---
+
+## MODULE 2: PRODUCT & MACHINERY MANAGEMENT
+
+The application must support an industrial machinery catalog.
+
+### Product Information
+
+- Product name.
+- Product code / SKU.
+- Model number.
+- Brand.
+- Manufacturer.
+- Product category.
+- Description.
+- Technical specifications.
+- Product images.
+- Product documents.
+- Purchase price.
+- Selling price.
+- Warranty duration.
+- Unit of measurement.
+- Active/inactive status.
+
+### Technical Specifications
+
+Products must support flexible specifications.
+
+Examples:
+
+- Horsepower (HP)
+- Kilowatt (KW)
+- Capacity
+- Pressure
+- Voltage
+- Flow rate
+- Dimensions
+- Weight
+- Model-specific technical details.
+
+Do not hardcode machinery-specific fields into every product form.
+
+Use a flexible specification structure so different machinery categories can have different attributes.
+
+### Product Pricing
+
+Support:
+
+- Default purchase cost.
+- Default selling price.
+- Custom quotation price.
+- Customer-specific negotiated price.
+
+Purchase cost must never appear in customer-facing quotation or invoice PDFs.
+
+---
+
+## MODULE 3: QUOTATION MANAGEMENT
+
+This is one of the most important modules.
+
+### Quotation Creation
+
+Users must be able to:
+
+1. Select an existing customer.
+2. Create a new customer without losing quotation progress.
+3. Add multiple products.
+4. Add custom line items.
+5. Enter quantities.
+6. Enter unit prices.
+7. Apply item-level discounts where required.
+8. Apply quotation-level discounts.
+9. Configure tax manually.
+10. Add transportation charges.
+11. Add installation charges.
+12. Add additional service charges.
+13. Enter delivery timelines.
+14. Enter payment terms.
+15. Set quotation validity.
+16. Add terms and conditions.
+17. Save as draft.
+18. Generate PDF.
+19. Share the quotation.
+
+### Quotation Numbering
+
+Use a configurable, sequential quotation number.
+
+Example:
+
+QT-2026-001
+
+Do not use random or non-sequential numbers for official financial documents.
+
+### Quotation Statuses
+
+- Draft
+- Sent
+- Viewed (only if actual tracking exists)
+- Under Negotiation
+- Accepted
+- Rejected
+- Expired
+- Converted
+
+Do not display a Viewed status unless the system actually implements reliable view tracking.
+
+### Quotation Version History
+
+Quotation revisions must preserve previous versions.
+
+Example:
+
+QT-2026-001
+
+- Version 1: Original quotation.
+- Version 2: Revised pricing.
+- Version 3: Final quotation.
+
+Requirements:
+
+- Preserve previous versions.
+- Record who made the changes.
+- Record revision date.
+- Allow viewing previous versions.
+- Generate PDFs for individual versions.
+- Maintain a clear current version.
+- Do not overwrite accepted quotation versions.
+
+### Quotation Conversion
+
+An accepted quotation can be converted into a Sales Order.
+
+Conversion must preserve:
+
+- Customer.
+- Products.
+- Quantities.
+- Agreed prices.
+- Discounts.
+- Taxes.
+- Delivery terms.
+- Payment terms.
+
+Prevent accidental duplicate conversion.
+
+---
+
+## MODULE 4: SALES ORDER MANAGEMENT
+
+### Sales Orders
+
+Create sales orders from accepted quotations.
+
+Support:
+
+- Sales order number.
+- Customer.
+- Source quotation.
+- Branch.
+- Order items.
+- Quantities.
+- Agreed prices.
+- Order date.
+- Expected delivery date.
+- Delivery location.
+- Payment terms.
+- Assigned employee.
+- Order notes.
+- Order attachments.
+
+### Order Statuses
+
+- Pending
+- Confirmed
+- Procurement Required
+- In Progress
+- Ready for Delivery
+- Partially Delivered
+- Delivered
+- Completed
+- Cancelled
+
+Statuses should reflect actual business operations and must not allow invalid transitions.
+
+### Order-Level Expenses
+
+Allow expenses to be linked to specific orders or projects.
+
+Examples:
+
+- Transportation.
+- Installation.
+- Technician charges.
+- Equipment handling.
+- Other project expenses.
+
+---
+
+## MODULE 5: INVOICING & PAYMENT MANAGEMENT
+
+### Invoice Generation
+
+Invoices must support:
+
+- Invoice number.
+- Customer.
+- Source sales order.
+- Invoice date.
+- Due date.
+- Products and services.
+- Quantities.
+- Unit prices.
+- Discounts.
+- Manually configured taxes.
+- Transportation charges.
+- Installation charges.
+- Subtotal.
+- Grand total.
+- Paid amount.
+- Remaining amount.
+- Payment terms.
+
+### Invoice Statuses
+
+- Draft
+- Issued
+- Partially Paid
+- Paid
+- Overdue
+- Cancelled
+
+### Payment Management
+
+Support:
+
+- Partial payments.
+- Full payments.
+- Multiple payments against one invoice.
+- Payment date.
+- Payment method.
+- Transaction reference.
+- Received amount.
+- Payment notes.
+- Payment receipts.
+
+### Payment Methods
+
+- Cash
+- Bank Transfer
+- Cheque
+- Other configurable methods.
+
+Never calculate invoice outstanding balances using manually entered values when actual payment records are available.
+
+Use:
+
+Outstanding = Invoice Total - Valid Payments
+
+Issued invoices must not be silently overwritten.
+
+Provide a controlled correction or adjustment process.
+
+---
+
+## MODULE 6: SUPPLIER & PURCHASE MANAGEMENT
+
+### Supplier Management
+
+Support:
+
+- Supplier/company name.
+- Contact person.
+- Phone.
+- Email.
+- Address.
+- Supplier notes.
+- Purchase history.
+- Payment history.
+- Outstanding balance.
+
+### Purchase Orders
+
+- Purchase order number.
+- Supplier.
+- Branch.
+- Related sales order (optional).
+- Products.
+- Quantities.
+- Unit purchase cost.
+- Purchase date.
+- Expected delivery.
+- Payment terms.
+- Purchase status.
+
+### Purchase Statuses
+
+- Draft
+- Sent
+- Confirmed
+- Partially Received
+- Received
+- Cancelled
+
+### Goods Receiving
+
+Support recording goods received against purchase orders.
+
+Do not assume that creating a purchase order automatically increases stock.
+
+Stock should only be updated when the goods receipt process is completed, if inventory tracking is enabled.
+
+---
+
+## MODULE 7: BASIC INVENTORY MANAGEMENT
+
+Inventory is configurable and optional.
+
+The system should allow inventory functionality to be enabled or disabled without breaking other modules.
+
+When enabled, support:
+
+- Product stock records.
+- Branch-wise stock.
+- Stock in.
+- Stock out.
+- Stock adjustments.
+- Stock transfers.
+- Reserved quantities.
+- Basic serial number tracking.
+- Low-stock indicators.
+- Stock movement history.
+
+### Inventory Rules
+
+- Do not allow negative stock unless explicitly configured.
+- Maintain stock movement history.
+- Do not directly overwrite stock quantities.
+- Use transactional stock updates.
+- Prevent duplicate stock movements.
+- Support products that are purchased specifically for a customer order.
+- Do not force inventory tracking for non-stock services.
+
+If inventory is disabled, products and purchase records must continue to work normally.
+
+---
+
+## MODULE 8: EXPENSE MANAGEMENT
+
+Support general and project-specific expenses.
+
+### Expense Categories
+
+- Office Rent
+- Salaries
+- Electricity
+- Internet
+- Transportation
+- Fuel
+- Installation
+- Maintenance
+- Marketing
+- Other Expenses
+
+### Expense Records
+
+- Expense title.
+- Category.
+- Amount.
+- Date.
+- Branch.
+- Payment method.
+- Paid by.
+- Related project/order (optional).
+- Description.
+- Receipt attachment.
+
+### Reports
+
+- Daily expenses.
+- Monthly expenses.
+- Category-wise expenses.
+- Branch-wise expenses.
+- Project-wise expenses.
+
+Do not treat supplier purchases as ordinary operating expenses when calculating profit. Product acquisition costs must be accounted for separately.
+
+---
+
+## MODULE 9: SERVICE & MAINTENANCE MANAGEMENT
+
+### Service Requests
+
+Support:
+
+- Customer.
+- Contact person.
+- Customer location.
+- Related machinery.
+- Serial number (if available).
+- Service request date.
+- Problem description.
+- Priority.
+- Assigned technician.
+- Service status.
+
+### Service Types
+
+- Installation
+- Maintenance
+- Repair
+- Inspection
+- Troubleshooting
+
+### Service Workflow
+
+- New Request
+- Assigned
+- Scheduled
+- In Progress
+- Completed
+- Cancelled
+
+### Service Records
+
+- Technician details.
+- Visit date.
+- Work performed.
+- Spare parts used.
+- Labour charges.
+- Transportation charges.
+- Service charges.
+- Customer remarks.
+- Next maintenance date.
+
+### Warranty Management
+
+Support:
+
+- Warranty start date.
+- Warranty end date.
+- Warranty status.
+- Related customer.
+- Related product.
+- Related sales order.
+
+Do not automatically assume all maintenance work is covered under warranty.
+
+---
+
+## MODULE 10: DELIVERY & PROJECT MANAGEMENT
+
+Support:
+
+- Delivery records.
+- Delivery challans.
+- Dispatch date.
+- Vehicle information.
+- Transportation details.
+- Delivery charges.
+- Related sales order.
+- Delivery address.
+- Delivered items.
+- Received quantity.
+- Customer receiving confirmation.
+- Installation progress.
+- Project completion.
+
+Allow partial delivery against a sales order.
+
+Do not mark an entire order delivered if only some items have been delivered.
+
+---
+
+## MODULE 11: BRANCH MANAGEMENT
+
+The application must support three locations:
+
+1. Faisalabad
+2. Lahore
+3. Karachi
+
+### Branch Requirements
+
+- Centralized company administration.
+- Branch-wise transactions.
+- Branch-wise sales.
+- Branch-wise expenses.
+- Branch-wise purchases.
+- Branch-wise inventory when enabled.
+- Branch-wise reporting.
+- Branch-specific permissions.
+
+Customers and suppliers should be accessible centrally.
+
+Branch restrictions should apply to operational records according to user permissions.
+
+Company-level dashboard should consolidate all branches.
+
+---
+
+## MODULE 12: BASIC FINANCIAL MANAGEMENT
+
+This is basic financial management, not a complete accounting system.
+
+### Financial Dashboard
+
+Display:
+
+- Total sales.
+- Total payments received.
+- Outstanding customer balances.
+- Total purchase costs.
+- Supplier payables.
+- Total expenses.
+- Gross profit.
+- Net profit.
+
+### Profit Calculations
+
+Gross Profit:
+
+Revenue - Cost of Goods Sold
+
+Project Profit:
+
+Project Revenue - Direct Project Costs
+
+Net Profit:
+
+Gross Profit - Operating Expenses
+
+Avoid double-counting costs and expenses.
+
+Use actual financial records and clearly define the reporting period and accounting basis.
+
+Do not present invoiced revenue and received cash as the same metric.
+
+---
+
+## MODULE 13: DASHBOARD & REPORTING
+
+### Dashboard Metrics
+
+- Total customers.
+- New leads.
+- Pending quotations.
+- Accepted quotations.
+- Quotation conversion rate.
+- Total sales.
+- Monthly revenue.
+- Outstanding invoices.
+- Payments received.
+- Total expenses.
+- Gross profit.
+- Net profit.
+- Pending orders.
+- Active service requests.
+
+### Dashboard Filters
+
+- Today.
+- This week.
+- This month.
+- Custom date range.
+- Branch.
+
+### Reports
+
+- Customer report.
+- Sales report.
+- Quotation report.
+- Invoice report.
+- Payment report.
+- Expense report.
+- Supplier report.
+- Purchase report.
+- Branch report.
+- Inventory report (if enabled).
+- Service report.
+
+All reports must use actual database data.
+
+---
+
+# PART 5: APPLICATION SETTINGS
+
+Preserve the existing Settings interface and adapt its functionality.
+
+Required settings:
+
+## Company Settings
+
+- Company name.
+- Company logo.
+- Company address.
+- Phone.
+- Email.
+- Website.
+- NTN.
+- STRN.
+- Company document information.
+
+## Branch Settings
+
+- Branch name.
+- Address.
+- Contact details.
+- Branch status.
+
+## Document Settings
+
+- Quotation prefix.
+- Invoice prefix.
+- Sales order prefix.
+- Purchase order prefix.
+- Delivery challan prefix.
+- Numbering configuration.
+- Default terms and conditions.
+- Document footer.
+
+## Tax Settings
+
+- Tax name.
+- Tax percentage.
+- Default tax configuration.
+- Tax applicability.
+- Manual tax adjustments.
+
+## Financial Settings
+
+- Default currency: PKR.
+- Currency symbol: Rs.
+- Payment methods.
+- Expense categories.
+- Financial reporting preferences.
+
+## Product Settings
+
+- Categories.
+- Brands.
+- Units.
+- Specification attributes.
+
+## User Settings
+
+- User management.
+- Roles.
+- Permissions.
+- Branch access.
+
+---
+
+# PART 6: USER ROLES & PERMISSIONS
+
+The system is expected to have 1–5 users.
+
+Support these roles:
+
+### Owner / Admin
+Full application access.
+
+### Sales Manager
+- Leads.
+- Customers.
+- Products.
+- Quotations.
+- Sales orders.
+- Customer follow-ups.
+
+### Accountant
+- Invoices.
+- Payments.
+- Expenses.
+- Financial reports.
+- Customer and supplier balances.
+
+### Inventory Manager
+- Products.
+- Purchases.
+- Stock records.
+- Stock movements.
+
+### Technician
+- Assigned service requests.
+- Installation jobs.
+- Maintenance records.
+
+Allow an employee to have multiple roles if the existing authorization architecture supports it.
+
+Permissions must be enforced on the backend, not only hidden in the frontend.
+
+---
+
+# PART 7: DOCUMENT GENERATION
+
+The system must generate professional, printable PDFs.
+
+Required documents:
+
+1. Quotation.
+2. Invoice.
+3. Payment Receipt.
+4. Sales Order.
+5. Purchase Order.
+6. Delivery Challan.
+7. Service Report.
+
+Documents must:
+
+- Use company branding.
+- Include company information.
+- Include customer information.
+- Include unique document numbers.
+- Display applicable taxes.
+- Display totals accurately.
+- Support terms and conditions.
+- Be printable.
+- Be downloadable.
+
+Never expose internal purchase cost, profit margins or confidential business notes in customer-facing documents.
+
+---
+
+# PART 8: NON-FUNCTIONAL REQUIREMENTS
+
+## Security
+
+- Secure authentication.
+- Role-based access.
+- Backend authorization.
+- Input validation.
+- Secure file uploads.
+- Protection against unauthorized data access.
+- Audit logs for important financial operations.
+
+## Data Integrity
+
+- Database transactions for financial operations.
+- Referential integrity.
+- Duplicate prevention.
+- Unique document numbers.
+- Consistent payment calculations.
+- Reliable stock movement records.
+
+## Performance
+
+- Efficient database queries.
+- Pagination for large lists.
+- Search and filtering.
+- Avoid unnecessary API requests.
+- Reuse existing caching patterns where appropriate.
+
+## Responsive Design
+
+Preserve existing responsive behavior.
+
+The system must remain usable on desktop, tablet and mobile screens.
+
+## Cloud Deployment
+
+Preserve the existing deployment architecture where practical.
+
+Ensure:
+
+- Production environment configuration.
+- Secure environment variables.
+- Database backups.
+- Error logging.
+- Production build verification.
+
+---
+
+# PART 9: FEATURES EXPLICITLY OUT OF SCOPE
+
+Do not implement the following unless explicitly approved:
+
+- FBR API integration.
+- Complete double-entry accounting.
+- Bank synchronization.
+- Payment gateway integration.
+- Automated WhatsApp API integration.
+- Advanced email marketing.
+- Dedicated mobile applications.
+- Offline synchronization.
+- Barcode hardware integration.
+- Advanced warehouse automation.
+- AI forecasting.
+- Third-party ERP integration.
+
+Manual tax configuration and basic financial management are included.
+
+---
+
+# PART 10: AI IMPLEMENTATION INSTRUCTIONS
+
+## 10.1 Your Role
+
+Act as a senior full-stack engineer, software architect and application modernization specialist.
+
+Your task is to convert the existing Poultry Farm Management System into the Taiho Trader Business Management System using the requirements defined in this document.
+
+Do not treat this as a greenfield development project.
+
+## 10.2 Mandatory Implementation Approach
+
+### Step 1: Inspect Before Changing
+
+Inspect the existing project and understand its actual architecture.
+
+Identify:
+
+- Existing routes.
+- Existing pages.
+- Existing components.
+- Existing APIs.
+- Existing database schema.
+- Existing models and relationships.
+- Existing authentication.
+- Existing permissions.
+- Existing settings.
+- Existing document generation.
+- Existing reusable workflows.
+
+Do not start replacing files before understanding their dependencies.
+
+### Step 2: Map Existing Features
+
+Create a mapping between the existing Poultry Farm features and the required Taiho Trader features.
+
+Determine which components can be reused directly, which need modification and which require new functionality.
+
+Preserve working infrastructure.
+
+### Step 3: Adapt the Frontend
+
+The existing frontend must remain visually consistent.
+
+Preserve:
+
+- Sidebar structure and visual style.
+- Header.
+- Dashboard layout.
+- Existing typography.
+- Color system.
+- Spacing.
+- Cards.
+- Tables.
+- Forms.
+- Modals.
+- Drawers.
+- Buttons.
+- Dropdowns.
+- Tabs.
+- Filters.
+- Notifications.
+- Settings layout.
+- Responsive behavior.
+
+Change the labels, menu items, forms and content according to the new business domain.
+
+Only introduce new UI patterns when an actual requirement cannot be supported by existing components.
+
+### Step 4: Adapt Navigation
+
+Replace Poultry Farm-specific navigation with relevant business modules.
+
+Use the existing sidebar and navigation implementation.
+
+Suggested navigation structure:
+
+**Overview**
+- Dashboard
+
+**CRM**
+- Leads
+- Customers
+
+**Sales**
+- Quotations
+- Sales Orders
+- Invoices
+- Payments
+
+**Products**
+- Products
+- Categories
+- Brands
+
+**Procurement**
+- Suppliers
+- Purchase Orders
+- Goods Receipts
+
+**Operations**
+- Inventory
+- Deliveries
+- Projects
+- Service Requests
+- Maintenance
+
+**Finance**
+- Expenses
+- Financial Reports
+
+**Administration**
+- Branches
+- Users & Roles
+- Settings
+
+The navigation must reflect actual implemented functionality.
+
+Do not add menu items that lead to empty or non-functional pages.
+
+### Step 5: Adapt the Backend
+
+Inspect and modify existing backend functionality.
+
+Requirements:
+
+- Remove or replace Poultry-specific business rules.
+- Introduce required business entities.
+- Preserve reusable authentication and authorization.
+- Implement proper relationships.
+- Add validation.
+- Add API endpoints.
+- Enforce permissions.
+- Maintain transaction integrity.
+- Handle errors consistently.
+- Preserve existing API conventions where practical.
+
+Do not create duplicate APIs or models.
+
+### Step 6: Database Migration
+
+Inspect the current database and existing migration history.
+
+Create safe, incremental migrations.
+
+Do not blindly delete existing tables or reset production databases.
+
+Preserve existing migration conventions.
+
+If the project uses a development database with disposable poultry test data, identify and document the required conversion process.
+
+Do not assume that poultry data can be mapped to industrial machinery data.
+
+Use appropriate foreign keys, unique constraints and indexes.
+
+### Step 7: Business Workflow Implementation
+
+Ensure the following workflows actually work:
+
+**Sales Workflow**
+
+Lead → Customer → Quotation → Accepted Quotation → Sales Order → Invoice → Payment
+
+**Procurement Workflow**
+
+Sales Order → Purchase Requirement → Purchase Order → Goods Receipt → Supplier Payment
+
+**Inventory Workflow**
+
+Goods Receipt → Stock Increase → Stock Reservation → Delivery → Stock Decrease
+
+Only apply inventory movements when inventory functionality is enabled.
+
+**Service Workflow**
+
+Customer → Machinery → Service Request → Assignment → Service Visit → Completion
+
+**Expense Workflow**
+
+Expense Creation → Branch Assignment → Category → Payment Record → Financial Reporting
+
+### Step 8: PDF Implementation
+
+Reuse existing PDF generation functionality where possible.
+
+Adapt the templates for:
+
+- Quotation.
+- Invoice.
+- Receipt.
+- Sales Order.
+- Purchase Order.
+- Delivery Challan.
+- Service Report.
+
+Maintain correct calculations and customer-facing document formatting.
+
+### Step 9: Testing
+
+Test all critical workflows.
+
+At minimum:
+
+- Customer creation.
+- Lead conversion.
+- Product creation.
+- Quotation creation.
+- Quotation revision.
+- Quotation acceptance.
+- Sales order conversion.
+- Invoice generation.
+- Partial payment.
+- Full payment.
+- Outstanding balance.
+- Supplier purchase.
+- Goods receipt.
+- Inventory movement when enabled.
+- Expense creation.
+- Branch filtering.
+- Service request creation.
+- Warranty tracking.
+- PDF generation.
+- Role permissions.
+
+Verify that financial totals remain consistent.
+
+Verify that unauthorized users cannot access restricted records through direct API requests.
+
+### Step 10: Final Verification
+
+Before considering the conversion complete:
+
+- No Poultry Farm terminology remains in active UI.
+- No poultry-specific navigation remains.
+- No poultry-specific calculations remain.
+- No broken routes.
+- No empty navigation pages.
+- No mock data replacing required backend operations.
+- No duplicate business records caused by conversion.
+- No broken existing authentication.
+- No broken settings.
+- No broken responsive layouts.
+- All required modules are connected to actual backend functionality.
+
+---
+
+# PART 11: IMPORTANT RESTRICTIONS
+
+1. Do not rewrite the entire application.
+2. Do not create a separate frontend.
+3. Do not introduce unnecessary dependencies.
+4. Do not change the existing stack without a verified technical requirement.
+5. Do not invent product categories, prices, tax rates or company details.
+6. Do not hardcode branch-specific business logic.
+7. Do not create fake financial records.
+8. Do not use dummy functionality to mark modules complete.
+9. Do not silently discard existing functionality.
+10. Do not claim a module is complete without testing its actual workflow.
+11. Do not remove existing settings just because they are not immediately relevant.
+12. Do not change the existing design merely to make the application look newer.
+
+When information is missing, use configurable fields or identify the missing requirement instead of inventing a business rule.
+
+---
+
+# PART 12: COMPLETION CRITERIA
+
+The conversion is complete only when:
+
+- The application serves the Taiho Trader business domain.
+- Existing UI and design system are preserved.
+- Existing frontend architecture is reused.
+- All required business modules are implemented.
+- Navigation reflects the new business structure.
+- Poultry-specific functionality is removed or properly replaced.
+- CRM and customer management work.
+- Quotations and version history work.
+- Sales orders and invoices work.
+- Payments and expenses work.
+- Supplier and purchase management work.
+- Branch management works.
+- Service and maintenance workflows work.
+- Optional inventory functionality works when enabled.
+- PDF documents generate correctly.
+- Role-based permissions are enforced.
+- Dashboard reports use actual business data.
+- All critical workflows pass testing.
+
+---
+
+# FINAL INSTRUCTION
+
+Start by analyzing the existing repository.
+
+Do not immediately start coding.
+
+First understand the current application, identify reusable functionality and prepare a concise implementation mapping.
+
+Then proceed with the conversion using the existing architecture and UI.
+
+If you discover a missing requirement, technical limitation or conflicting existing implementation, report it before making assumptions.
+
+Your goal is to transform the existing Poultry Farm Management System into a fully functional Taiho Trader Business Management System while preserving the existing application's frontend identity, design patterns, navigation experience and overall structure.
+
+**Reuse what already works. Replace what belongs to the old business. Build only what the new business actually requires.**

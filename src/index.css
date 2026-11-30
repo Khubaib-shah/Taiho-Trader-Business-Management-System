@@ -1,0 +1,193 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --default-transition-duration: 220ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    --bg-canvas: #F2F4F4;
+    --bg-surface: #FFFFFF;
+    --bg-surface-subtle: #F3F5F6;
+    --bg-active-chip: #EDEEEF;
+    --border-subtle: #E3E6E8;
+    --border-strong: #D7DBDF;
+    --text-primary: #14161A;
+    --text-secondary: #4A515B;
+    --text-muted: #636B76;
+    --accent-lime: #D4F56B;
+    --accent-lime-hover: #C9EE55;
+    --brand-teal: #17807D;
+    --kpi-lavender: #C9C3F5;
+    --kpi-sky: #A9C8FA;
+    --kpi-mint: #92E2B3;
+    --kpi-butter: #F6E7A1;
+    --status-success: #2FB67C;
+    --status-warn: #F5B544;
+    --status-danger: #E11D48;
+
+    /* Backward-compatible token aliases */
+    --color-canvas: var(--bg-canvas);
+    --color-surface: var(--bg-surface);
+    --color-surface-subtle: var(--bg-surface-subtle);
+    --color-active-chip: var(--bg-active-chip);
+    --color-border-subtle: var(--border-subtle);
+    --color-border-strong: var(--border-strong);
+    --color-ink: var(--text-primary);
+    --color-ink-secondary: var(--text-secondary);
+    --color-ink-muted: var(--text-muted);
+    --color-lime: var(--accent-lime);
+    --color-lime-hover: var(--accent-lime-hover);
+    --color-pastel-lavender: var(--kpi-lavender);
+    --color-pastel-sky: var(--kpi-sky);
+    --color-pastel-mint: var(--kpi-mint);
+    --color-pastel-butter: var(--kpi-butter);
+    --color-card-teal: var(--brand-teal);
+  }
+
+  .dark {
+    --bg-canvas: #0F1113;
+    --bg-surface: #181B1F;
+    --bg-surface-subtle: #1F2328;
+    --bg-active-chip: #272C33;
+    --border-subtle: #2A2F35;
+    --border-strong: #373E47;
+    --text-primary: #F2F4F5;
+    --text-secondary: #A3AAB3;
+    --text-muted: #8A929C;
+    --brand-teal: #146B69;
+    --status-danger: #F43F5E;
+  }
+
+  html,
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    max-width: 100%;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* iOS Safari anti-zoom on mobile form controls */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Global Apple-like tactile button press (opt-out with data-motion-button="true") */
+  button:not(:disabled):not([data-motion-button="true"]):not([data-no-bubble="true"]),
+  [role="button"]:not([aria-disabled="true"]):not([data-motion-button="true"]):not([data-no-bubble="true"]) {
+    transform-origin: center;
+    transition:
+      scale 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease,
+      opacity 150ms ease;
+  }
+
+  button:not(:disabled):not([data-motion-button="true"]):not([data-no-bubble="true"]):active,
+  [role="button"]:not([aria-disabled="true"]):not([data-motion-button="true"]):not([data-no-bubble="true"]):active {
+    scale: 0.94;
+    transition-duration: 85ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button,
+    [role="button"] {
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
+    }
+    button:active,
+    [role="button"]:active {
+      scale: 1 !important;
+    }
+  }
+
+  /* Clean native date/time picker theming */
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    display: block;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+    color-scheme: light;
+    accent-color: #17807D;
+  }
+
+  .dark input[type="date"],
+  .dark input[type="time"],
+  .dark input[type="datetime-local"] {
+    color-scheme: dark;
+    accent-color: #D4F56B;
+  }
+
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+    min-width: 0;
+  }
+
+  @media (max-width: 767px) {
+    input[type="date"] {
+      font-size: 16px !important; /* Prevents iOS Safari zoom on tap */
+    }
+  }
+
+  /* Accessible focus ring */
+  :focus-visible {
+    outline: 2px solid #D4F56B;
+    outline-offset: 2px;
+  }
+}
+
+.font-urdu {
+  font-family: 'Noto Nastaliq Urdu', 'Plus Jakarta Sans', serif;
+  line-height: 2.1;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle custom scrollbars for tables and drawers */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #14161A !important;
+  }
+}
